@@ -1,0 +1,768 @@
+@import './vendor/analog/theme.css';
+@import './vendor/analog/components.css';
+@import '@fontsource-variable/geologica/full.css';
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme {
+  --color-ink: var(--ink);
+  --color-bg: var(--bg);
+}
+
+@property --bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8fdcff;
+}
+
+:root {
+  --ink: #17131f;
+  --paper: #ffffff;
+  --font-sans: 'Geologica Variable', ui-rounded, system-ui, sans-serif;
+  --gutter: clamp(18px, 2.6vw, 40px);
+  --bar: calc(64px + max(20px, env(safe-area-inset-bottom)));
+  --tab-bar-accent: #17131f;
+  color-scheme: light;
+  transition: --bg 0.7s;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #fffaf2;
+    --paper: #17131f;
+    --tab-bar-accent: #ffffff;
+    color-scheme: dark;
+  }
+}
+
+/* The glass skips boxes with no height, and everything in here is fixed. */
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-variation-settings: 'SHRP' 0, 'CRSV' 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.sky,
+.globe {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* MapLibre leaves this wrapper zero pixels tall, and the glass skips empty boxes. */
+.maplibregl-canvas-container {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── Chrome ── */
+
+.top {
+  position: fixed;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 84px;
+  padding-inline: var(--gutter);
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+  .invite {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 48px;
+    margin-left: auto;
+    padding-inline: 18px 22px;
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+
+    svg {
+      width: 22px;
+    }
+  }
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding-inline: 12px 18px;
+  border-radius: 99px;
+  background: #fff;
+  color: #17131f;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.16);
+
+  svg {
+    filter: none;
+  }
+}
+
+.note {
+  padding: 6px 13px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: 99px;
+}
+
+.zoom {
+  position: fixed;
+  z-index: 2;
+  right: var(--gutter);
+  bottom: 24px;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 52px;
+    cursor: pointer;
+    transition: scale 0.3s cubic-bezier(0.3, 2.2, 0.5, 1);
+
+    &:hover {
+      scale: 1.2;
+    }
+    &:active {
+      scale: 0.85;
+    }
+  }
+  svg {
+    width: 22px;
+  }
+  [data-glass-host] {
+    padding-block: 6px;
+  }
+}
+
+.tabs {
+  position: fixed !important;
+  z-index: 4;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+}
+
+.toast {
+  border-radius: 32px;
+
+  [data-slot='toast-title'] {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  [data-slot='toast-description'] {
+    font-weight: 500;
+  }
+  [data-slot='toast-action'] {
+    height: 40px;
+    padding-inline: 18px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 750;
+  }
+}
+
+/* ── Stage ── */
+
+main {
+  position: fixed;
+  z-index: 2;
+  inset: 84px auto 0 0;
+  width: min(460px, 100vw);
+  pointer-events: none;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(0px, 3vh, 36px) 0 0 var(--gutter);
+
+  a,
+  button,
+  label,
+  svg,
+  [role='spinbutton'] {
+    pointer-events: auto;
+  }
+}
+
+h1 {
+  width: max-content;
+  max-width: min(600px, calc(100vw - 2 * var(--gutter)));
+  font-size: clamp(54px, 7.3vw, 112px);
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+  font-variation-settings: 'SHRP' 0, 'CRSV' 0;
+  transition: font-variation-settings 0.6s;
+
+  &[data-sharp] {
+    font-variation-settings: 'SHRP' 100, 'CRSV' 0;
+  }
+  span {
+    display: inline-block;
+    transform-origin: 0 100%;
+    white-space: pre;
+  }
+}
+
+.sub {
+  max-width: 24em;
+  margin-top: 18px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
+
+  a {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 26px;
+
+  > * {
+    font-weight: 700;
+  }
+}
+
+/* ── Deck ── */
+
+.deck {
+  flex: 1;
+  min-height: 0;
+  margin: 22px 0 0 -12px;
+  padding-bottom: 130px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+  mask: linear-gradient(transparent, #000 10px, #000 calc(100% - 130px), transparent calc(100% - 30px));
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 26px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &:hover {
+      background: color-mix(in oklab, var(--ink) 10%, transparent);
+    }
+  }
+  b,
+  small {
+    display: block;
+  }
+  b {
+    font-size: 18px;
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  small {
+    margin-top: 3px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0.78;
+  }
+}
+
+/* ── Stickers ── */
+
+.sticker {
+  flex: none;
+  overflow: visible;
+  filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.16));
+}
+
+.magnitude {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border: max(2.5px, calc(var(--size) * 0.07)) solid #fff;
+  border-radius: 50%;
+  background: #ff7a1a;
+  color: #17131f;
+  font-size: calc(var(--size) * 0.4);
+  font-weight: var(--weight);
+  letter-spacing: -0.06em;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.16);
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(-2.5px);
+  }
+  to {
+    transform: translateX(3px);
+  }
+}
+
+.band {
+  animation: sway 0.62s calc(var(--i) * -0.17s) ease-in-out infinite alternate;
+}
+
+@keyframes swell {
+  50% {
+    transform: translateY(-3px) rotate(-4deg);
+  }
+}
+
+.wave {
+  transform-origin: 50% 80%;
+  animation: swell 1.8s ease-in-out infinite;
+}
+
+.tabs :focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+/* A marker on the far side of the planet is only see-through by default, and still catches clicks. */
+.maplibregl-marker-covered,
+.maplibregl-marker-covered * {
+  pointer-events: none;
+}
+
+.pin {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+@keyframes ping {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+.pin[data-fresh][data-kind='earthquake']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  animation: ping 2.2s cubic-bezier(0.1, 0.6, 0.3, 1) infinite;
+}
+
+/* ── Quakes ── */
+
+.strip {
+  margin: 22px 0 0;
+  max-width: 420px;
+
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ── Near me ── */
+
+.radar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 20px;
+
+  > :first-child {
+    flex: none;
+    margin: 0;
+    width: 148px;
+    height: 148px;
+  }
+  output {
+    display: block;
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  p {
+    font-weight: 600;
+  }
+}
+
+.quiet {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.notify {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+/* ── Detail ── */
+
+.detail {
+  position: absolute;
+  top: 8px;
+  left: var(--gutter);
+  width: 372px;
+  pointer-events: auto;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 84px - 120px);
+  padding: 26px;
+  border-radius: 40px;
+
+  h1 {
+    max-width: 100%;
+    font-size: 46px;
+  }
+  .sub {
+    margin-top: 10px;
+    font-size: 15px;
+  }
+  .deck {
+    margin: 14px -12px -8px;
+    padding-bottom: 20px;
+    mask: linear-gradient(transparent, #000 8px, #000 calc(100% - 20px), transparent);
+  }
+  h2 {
+    margin-top: 14px;
+    font-size: 92px;
+    font-weight: 900;
+    line-height: 0.85;
+    letter-spacing: -0.07em;
+  }
+  h2.words {
+    font-size: 42px;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+  }
+  .where {
+    margin-top: 12px;
+    font-size: 20px;
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .facts,
+  .instruction {
+    margin-top: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .instruction {
+    min-height: 60px;
+    overflow-y: auto;
+    white-space: pre-line;
+  }
+  .sender {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0.75;
+  }
+  > a:last-child {
+    flex: none;
+    margin-top: 18px;
+    font-weight: 700;
+  }
+}
+
+.lead {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: -14px;
+  right: -14px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #17131f;
+  color: #fff;
+  cursor: pointer;
+  transition: scale 0.25s cubic-bezier(0.3, 2, 0.5, 1);
+
+  svg {
+    width: 20px;
+  }
+  &:hover {
+    scale: 1.12;
+  }
+}
+
+.maplibregl-ctrl.maplibregl-ctrl-attrib {
+  font: 500 11px var(--font-sans);
+
+  &:not(.maplibregl-compact) {
+    margin: 0 0 8px var(--gutter);
+    padding: 0;
+    background: none;
+  }
+
+  a {
+    color: var(--ink);
+    opacity: 0.75;
+  }
+}
+
+.globe:not([data-tiles]) .maplibregl-ctrl-attrib {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 899px) {
+  main {
+    inset: 64px 0 0;
+    width: auto;
+  }
+  .top {
+    gap: 8px;
+    height: 64px;
+
+    .invite {
+      height: 44px;
+      padding-inline: 13px 16px;
+      font-size: 14px;
+    }
+    /* With more to say, the mark alone says who is talking. */
+    &:has(> :nth-child(3)) .wordmark {
+      width: 44px;
+      padding-inline: 9px;
+      overflow: hidden;
+      font-size: 0;
+    }
+  }
+  .stage {
+    padding-right: var(--gutter);
+  }
+  /* Two fingers zoom better than two buttons. Only the way back is left. */
+  .zoom {
+    bottom: calc(var(--bar) + 14px);
+
+    &:not([data-exploring]),
+    button:not(:last-child) {
+      display: none;
+    }
+    [data-glass-host] {
+      padding-block: 2px;
+    }
+  }
+  h1 {
+    font-size: clamp(44px, 14.6vw, 72px);
+  }
+  .sub {
+    margin-top: 12px;
+    font-size: 15px;
+  }
+  .strip {
+    margin-top: 14px;
+  }
+
+  /* The planet needs the middle of the screen, so the list turns into a row of cards to swipe. */
+  .stage .deck {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--bar) + 6px);
+    left: 0;
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 4px var(--gutter) 8px;
+    overflow: auto hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    mask: none;
+
+    li {
+      flex: none;
+      width: min(292px, 78vw);
+      scroll-snap-align: start;
+    }
+    button {
+      height: 100%;
+      min-height: 78px;
+      padding: 10px 16px 10px 12px;
+      border-radius: 28px;
+      background: #fff;
+      color: #17131f;
+      box-shadow: 0 2px 0 rgb(0 0 0 / 0.16);
+    }
+    b {
+      display: -webkit-box;
+      overflow: hidden;
+      font-size: 16px;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+    small {
+      font-size: 13px;
+    }
+  }
+  .detail {
+    top: auto;
+    right: 12px;
+    bottom: calc(var(--bar) + 12px);
+    left: 12px;
+    width: auto;
+  }
+  .close {
+    right: -6px;
+  }
+  .card {
+    max-height: min(56dvh, 460px);
+    padding: 20px;
+    border-radius: 34px;
+
+    h1 {
+      font-size: 38px;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 72px;
+    }
+    h2.words {
+      margin-top: 0;
+      font-size: 31px;
+    }
+    .where {
+      margin-top: 8px;
+      font-size: 17px;
+    }
+    .facts,
+    .instruction {
+      font-size: 14px;
+    }
+    .sender {
+      display: none;
+    }
+    > a:last-child {
+      margin-top: 14px;
+    }
+  }
+  /* The name takes the sticker's place: the map right above already shows that. */
+  .alert-head {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-right: 10px;
+  }
+  .lead > svg {
+    display: none;
+  }
+  .quake-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .gauge {
+    width: 172px;
+  }
+  .radar {
+    gap: 18px;
+    margin-top: 12px;
+
+    > :first-child {
+      width: 104px;
+      height: 104px;
+    }
+    output {
+      font-size: 34px;
+    }
+  }
+  .notify {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .maplibregl-ctrl.maplibregl-ctrl-attrib {
+    margin: 70px 12px 0 0;
+    background-color: color-mix(in oklab, var(--paper) 70%, transparent);
+  }
+}

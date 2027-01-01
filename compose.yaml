@@ -1,0 +1,32 @@
+# The website, its API and the Discord bot, in one container.
+# Caddy is not in here on purpose: it runs on the host, with the Caddyfile next to this file.
+services:
+  tornadoe:
+    build: .
+    image: tornadoe
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Fixed inside the container. To change the port on the host, set PORT in .env.
+      PORT: 3000
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      PUBLIC_URL: ${PUBLIC_URL:-https://${DOMAIN:-localhost}}
+    ports:
+      # Only this machine can reach it. Caddy is the one facing the internet.
+      - "127.0.0.1:${PORT:-8787}:3000"
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  data:

@@ -1,0 +1,55 @@
+{
+  "name": "tornadoe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live tornado, earthquake and tsunami alerts on a globe and in Discord.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env server/main.ts",
+    "dev:web": "vite",
+    "demo": "DEMO=true node --env-file-if-exists=.env server/main.ts",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/main.ts",
+    "check": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p web/tsconfig.json",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "discord.js": "^14.29.0",
+    "fastify": "^5.12.10",
+    "topojson-client": "^3.1.0",
+    "us-atlas": "^3.0.1"
+  },
+  "devDependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@fontsource-variable/geologica": "^6.0.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "@types/ws": "^8.18.2",
+    "@ui-sdk/core": "^0.1.0-beta.13",
+    "@ui-sdk/react": "^0.1.0-beta.13",
+    "@vitejs/plugin-react": "^6.4.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.546.0",
+    "maplibre-gl": "^6.23.1",
+    "motion": "^12.43.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "world-atlas": "^2.0.2",
+    "ws": "^8.23.4"
+  },
+  "overrides": {
+    "glob": "^15.0.20"
+  }
+}

@@ -1,0 +1,164 @@
+{
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 6,
+    "place": "144 km S of Boyolangu, Indonesia",
+    "time": 1798683420127,
+    "updated": 1798757066021,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9hv",
+    "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/us7000u9hv.geojson",
+    "felt": 52,
+    "cdi": 4.6,
+    "mmi": 0,
+    "alert": "green",
+    "status": "reviewed",
+    "tsunami": 0,
+    "sig": 578,
+    "net": "us",
+    "code": "7000u9hv",
+    "ids": ",us7000u9hv,",
+    "sources": ",us,",
+    "types": ",dyfi,losspager,moment-tensor,origin,phase-data,shakemap,",
+    "nst": 162,
+    "dmin": 6.131,
+    "rms": 0.76,
+    "gap": 17,
+    "magType": "mww",
+    "type": "earthquake",
+    "title": "M 6.0 - 144 km S of Boyolangu, Indonesia"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     111.8264,
+     -9.4194,
+     67
+    ]
+   },
+   "id": "us7000u9hv"
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 2.4,
+    "place": "137 km W of Adak, Alaska",
+    "time": 1798731534144,
+    "updated": 1798750242350,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zxngyp",
+    "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/aka2026zxngyp.geojson",
+    "felt": null,
+    "cdi": null,
+    "mmi": null,
+    "alert": null,
+    "status": "reviewed",
+    "tsunami": 0,
+    "sig": 89,
+    "net": "ak",
+    "code": "a2026zxngyp",
+    "ids": ",av94572948,aka2026zxngyp,",
+    "sources": ",av,ak,",
+    "types": ",origin,phase-data,",
+    "nst": 9,
+    "dmin": 0.1,
+    "rms": 0.2,
+    "gap": 191,
+    "magType": "ml",
+    "type": "earthquake",
+    "title": "M 2.4 - 137 km W of Adak, Alaska"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -178.615,
+     51.744,
+     25.6
+    ]
+   },
+   "id": "aka2026zxngyp"
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 1.47,
+    "place": "8 km WSW of Townsend, Montana",
+    "time": 1798741709690,
+    "updated": 1798744193260,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/mb90222888",
+    "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/mb90222888.geojson",
+    "felt": null,
+    "cdi": null,
+    "mmi": null,
+    "alert": null,
+    "status": "reviewed",
+    "tsunami": 0,
+    "sig": 33,
+    "net": "mb",
+    "code": "90222888",
+    "ids": ",mb90222888,",
+    "sources": ",mb,",
+    "types": ",origin,phase-data,",
+    "nst": 8,
+    "dmin": 0.3132,
+    "rms": 0.24,
+    "gap": 91,
+    "magType": "ml",
+    "type": "quarry blast",
+    "title": "M 1.5 Quarry Blast - 8 km WSW of Townsend, Montana"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -111.622,
+     46.2983333333333,
+     -2
+    ]
+   },
+   "id": "mb90222888"
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 1.13,
+    "place": "5 km E of Butte, Montana",
+    "time": 1798736434480,
+    "updated": 1798739804170,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/mb90222873",
+    "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/mb90222873.geojson",
+    "felt": null,
+    "cdi": null,
+    "mmi": null,
+    "alert": null,
+    "status": "reviewed",
+    "tsunami": 0,
+    "sig": 20,
+    "net": "mb",
+    "code": "90222873",
+    "ids": ",mb90222873,",
+    "sources": ",mb,",
+    "types": ",origin,",
+    "nst": 8,
+    "dmin": 0.06257,
+    "rms": 0.07,
+    "gap": 126,
+    "magType": "ml",
+    "type": "quarry blast",
+    "title": "M 1.1 Quarry Blast - 5 km E of Butte, Montana"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -112.466833333333,
+     45.9985,
+     -2
+    ]
+   },
+   "id": "mb90222873"
+  }
+ ]
+}

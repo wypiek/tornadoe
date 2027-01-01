@@ -1,0 +1,386 @@
+{
+ "features": [
+  {
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -122.4,
+       40.29
+      ],
+      [
+       -122.27,
+       40.48
+      ],
+      [
+       -122.06,
+       40.36
+      ],
+      [
+       -122.31,
+       40.23
+      ],
+      [
+       -122.4,
+       40.29
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.5586ade480c8cf4d61dad356e06045a09a878628.001.1",
+    "areaDesc": "Shasta, CA; Tehama, CA",
+    "geocode": {
+     "SAME": [
+      "006089",
+      "006103"
+     ]
+    },
+    "references": [],
+    "sent": "2026-12-31T16:24:00-08:00",
+    "effective": "2026-12-31T16:24:00-08:00",
+    "onset": "2026-12-31T16:24:00-08:00",
+    "expires": "2026-12-31T16:31:00-08:00",
+    "ends": "2026-12-31T16:15:00-08:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "event": "Tornado Warning",
+    "senderName": "NWS Sacramento CA",
+    "description": "The storm which prompted the warning has weakened below severe\nlimits, and no longer appears capable of producing a tornado.\nTherefore, the warning has been allowed to expire.",
+    "instruction": null,
+    "parameters": {
+     "eventMotionDescription": [
+      "2027-01-01T00:21:00-00:00...storm...222DEG...15KT...40.38,-122.21"
+     ],
+     "VTEC": [
+      "/O.EXP.KSTO.TO.W.0003.000000T0000Z-270101T0015Z/"
+     ]
+    }
+   }
+  },
+  {
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -122.4,
+       40.29
+      ],
+      [
+       -122.27,
+       40.48
+      ],
+      [
+       -122.06,
+       40.36
+      ],
+      [
+       -122.31,
+       40.23
+      ],
+      [
+       -122.4,
+       40.29
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.1ea07efc919f63a5df4ac9ad0b7d98268c03ef79.001.1",
+    "areaDesc": "Shasta, CA; Tehama, CA",
+    "geocode": {
+     "SAME": [
+      "006089",
+      "006103"
+     ]
+    },
+    "references": [
+     {
+      "identifier": "urn:oid:2.49.0.1.840.0.3c83f9897360b8f2fbe46361dd2a6deaccd02fdf.001.1"
+     }
+    ],
+    "sent": "2026-12-31T16:00:00-08:00",
+    "effective": "2026-12-31T16:00:00-08:00",
+    "onset": "2026-12-31T16:00:00-08:00",
+    "expires": "2026-12-31T16:15:00-08:00",
+    "ends": "2026-12-31T16:15:00-08:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "event": "Tornado Warning",
+    "senderName": "NWS Sacramento CA",
+    "description": "At 400 PM PST, A severe thunderstorm capable of producing a tornado\nwas located 6 miles northwest of Dairyville, or 10 miles north of Red\nBluff, moving northeast at 20 mph.\n\nHAZARD...Tornado and quarter size hail.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed. Damage\nto roofs, windows and vehicles will occur. Tree damage is\nlikely.\n\nLocations impacted include...\nAnderson and Cottonwood.",
+    "instruction": "Move to an interior room on the lowest floor of a well-built building\naway from windows. If you are outdoors, in a mobile home, or in a\nvehicle, move to the closest substantial shelter and protect yourself\nfrom flying debris.",
+    "parameters": {
+     "eventMotionDescription": [
+      "2026-12-31T23:46:00-00:00...storm...222DEG...15KT...40.28,-122.33"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "VTEC": [
+      "/O.CON.KSTO.TO.W.0003.000000T0000Z-270101T0015Z/"
+     ]
+    }
+   }
+  },
+  {
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -122.42,
+       40.27
+      ],
+      [
+       -122.27,
+       40.48
+      ],
+      [
+       -122.06,
+       40.36
+      ],
+      [
+       -122.33,
+       40.21
+      ],
+      [
+       -122.42,
+       40.27
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.3c83f9897360b8f2fbe46361dd2a6deaccd02fdf.001.1",
+    "areaDesc": "Shasta, CA; Tehama, CA",
+    "geocode": {
+     "SAME": [
+      "006089",
+      "006103"
+     ]
+    },
+    "references": [],
+    "sent": "2026-12-31T15:46:00-08:00",
+    "effective": "2026-12-31T15:46:00-08:00",
+    "onset": "2026-12-31T15:46:00-08:00",
+    "expires": "2026-12-31T16:15:00-08:00",
+    "ends": "2026-12-31T16:15:00-08:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "event": "Tornado Warning",
+    "senderName": "NWS Sacramento CA",
+    "description": "TORSTO\n\nThe National Weather Service in Sacramento has issued a\n\n* Tornado Warning for...\nSouth Central Shasta County in northern California...\nNorth Central Tehama County in northern California...\n\n* Until 415 PM PST.\n\n* At 346 PM PST, a severe thunderstorm capable of producing a tornado\nwas located 7 miles west of Dairyville, or 9 miles northwest of Red\nBluff, moving northeast at 20 mph.\n\nHAZARD...Tornado and quarter size hail.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed. Damage\nto roofs, windows and vehicles will occur. Tree damage is\nlikely.\n\n* Locations impacted include...\nAnderson and Cottonwood.",
+    "instruction": "Move to an interior room on the lowest floor of a well-built building\naway from windows. If you are outdoors, in a mobile home, or in a\nvehicle, move to the closest substantial shelter and protect yourself\nfrom flying debris.",
+    "parameters": {
+     "eventMotionDescription": [
+      "2026-12-31T23:46:00-00:00...storm...222DEG...15KT...40.27,-122.34"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "VTEC": [
+      "/O.NEW.KSTO.TO.W.0003.261231T2346Z-270101T0015Z/"
+     ]
+    }
+   }
+  },
+  {
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -122.52,
+       37.52
+      ],
+      [
+       -122.48,
+       37.56
+      ],
+      [
+       -122.41,
+       37.55
+      ],
+      [
+       -122.4,
+       37.5
+      ],
+      [
+       -122.37,
+       37.49
+      ],
+      [
+       -122.44,
+       37.43
+      ],
+      [
+       -122.44,
+       37.44
+      ],
+      [
+       -122.45,
+       37.46
+      ],
+      [
+       -122.45,
+       37.48
+      ],
+      [
+       -122.47,
+       37.5
+      ],
+      [
+       -122.49,
+       37.49
+      ],
+      [
+       -122.48,
+       37.5
+      ],
+      [
+       -122.5,
+       37.5
+      ],
+      [
+       -122.52,
+       37.52
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.f86c01a46af456cb73fdbe253b23c048737651c0.001.1",
+    "areaDesc": "San Mateo, CA",
+    "geocode": {
+     "SAME": [
+      "006081"
+     ]
+    },
+    "references": [
+     {
+      "identifier": "urn:oid:2.49.0.1.840.0.1b10dc76f97470c1f52d63fd7dd9ee41ceb2118d.001.1"
+     }
+    ],
+    "sent": "2026-12-26T12:01:00-08:00",
+    "effective": "2026-12-26T12:01:00-08:00",
+    "onset": "2026-12-26T12:01:00-08:00",
+    "expires": "2026-12-26T12:16:20-08:00",
+    "ends": "2026-12-26T12:30:00-08:00",
+    "status": "Actual",
+    "messageType": "Cancel",
+    "event": "Tornado Warning",
+    "senderName": "NWS San Francisco CA",
+    "description": "The Tornado Warning has been cancelled and is no longer in effect.",
+    "instruction": null,
+    "parameters": {
+     "eventMotionDescription": [
+      "2026-12-26T19:48:00-00:00...storm...220DEG...38KT...37.47,-122.49"
+     ],
+     "VTEC": [
+      "/O.CAN.KMTR.TO.W.0005.000000T0000Z-261226T2030Z/"
+     ]
+    }
+   }
+  },
+  {
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -122.52,
+       37.52
+      ],
+      [
+       -122.48,
+       37.56
+      ],
+      [
+       -122.41,
+       37.55
+      ],
+      [
+       -122.4,
+       37.5
+      ],
+      [
+       -122.37,
+       37.49
+      ],
+      [
+       -122.44,
+       37.43
+      ],
+      [
+       -122.44,
+       37.44
+      ],
+      [
+       -122.45,
+       37.46
+      ],
+      [
+       -122.45,
+       37.48
+      ],
+      [
+       -122.47,
+       37.5
+      ],
+      [
+       -122.49,
+       37.49
+      ],
+      [
+       -122.48,
+       37.5
+      ],
+      [
+       -122.5,
+       37.5
+      ],
+      [
+       -122.52,
+       37.52
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "urn:oid:2.49.0.1.840.0.1b10dc76f97470c1f52d63fd7dd9ee41ceb2118d.001.1",
+    "areaDesc": "San Mateo, CA",
+    "geocode": {
+     "SAME": [
+      "006081"
+     ]
+    },
+    "references": [],
+    "sent": "2026-12-26T11:48:00-08:00",
+    "effective": "2026-12-26T11:48:00-08:00",
+    "onset": "2026-12-26T11:48:00-08:00",
+    "expires": "2026-12-26T12:30:00-08:00",
+    "ends": "2026-12-26T12:30:00-08:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "event": "Tornado Warning",
+    "senderName": "NWS San Francisco CA",
+    "description": "TORMTR\n\nThe National Weather Service in San Francisco has issued a\n\n* Tornado Warning for...\nWest Central San Mateo County in northern California...\n\n* Until 1230 PM PST.\n\n* At 1148 AM PST, a severe thunderstorm capable of producing a\ntornado was located near El Granada, or 10 miles south of Pacifica,\nmoving northeast at 45 mph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Expect damage to mobile homes, roofs, and vehicles.\n\n* Locations impacted include...\nHalf Moon Bay, El Granada, Moss Beach and Montara.",
+    "instruction": "Move to an interior room on the lowest floor of a well-built building\naway from windows. If you are outdoors, in a mobile home, or in a\nvehicle, move to the closest substantial shelter and protect yourself\nfrom flying debris.",
+    "parameters": {
+     "eventMotionDescription": [
+      "2026-12-26T19:47:00-00:00...storm...220DEG...38KT...37.46,-122.5"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "VTEC": [
+      "/O.NEW.KMTR.TO.W.0005.261226T1948Z-261226T2030Z/"
+     ]
+    }
+   }
+  }
+ ]
+}
