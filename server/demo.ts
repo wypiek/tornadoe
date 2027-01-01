@@ -34,6 +34,8 @@ const pick = <T>(items: T[]): T => items[Math.floor(Math.random() * items.length
 /** Small quakes vastly outnumber large ones (Gutenberg–Richter). */
 const magnitude = (floor: number) => Math.min(7.4, floor - Math.log10(1 - Math.random() * 0.9999) * 0.95);
 
+/** Unique across restarts, so Discord is not told that a new event is an old one. */
+const run = Date.now().toString(36);
 let serial = 0;
 
 function quake(startedAt: number, floor = 1.6): HazardEvent {
@@ -41,7 +43,7 @@ function quake(startedAt: number, floor = 1.6): HazardEvent {
   const m = Math.round(magnitude(floor) * 10) / 10;
   const at = travel([lng, lat], Math.random() * 360, Math.random() * 260);
   return {
-    id: `demo-quake-${++serial}`,
+    id: `demo-${run}-${++serial}`,
     aliases: [],
     source: 'demo',
     kind: 'earthquake',
@@ -90,7 +92,7 @@ function cone({ at, heading, speedKmh }: Storm): Polygon {
 
 function warning(storm: Storm, startedAt: number, lastsMinutes: number): HazardEvent {
   return {
-    id: `demo-tornado-${++serial}`,
+    id: `demo-${run}-${++serial}`,
     aliases: [],
     source: 'demo',
     kind: 'tornado',
@@ -119,7 +121,7 @@ function watch(startedAt: number): HazardEvent {
   const oklahoma = ['40027', '40087', '40109', '40017', '40051', '40049', '40125', '40081', '40083', '40073', '40015', '40031', '40033', '40137', '40019', '40099', '40123', '40063', '40133', '40107', '40119', '40037', '40047', '40103', '40011', '40149', '40039'];
   return {
     ...warning(STORMS[0]!, startedAt, 300),
-    id: 'demo-watch',
+    id: `demo-${run}-watch`,
     level: 'watch',
     title: 'Tornado watch',
     place: '27 areas in Oklahoma',
@@ -141,7 +143,7 @@ export function startDemo(store: Store): void {
   const now = Date.now();
   let events: HazardEvent[] = [
     ...Array.from({ length: 190 }, () => quake(now - Math.random() * 23.5 * 60 * MINUTE)),
-    { ...quake(now - 9 * 60 * MINUTE, 6.3), id: 'demo-quake-large' },
+    { ...quake(now - 9 * 60 * MINUTE, 6.3), id: `demo-${run}-large` },
     watch(now - 50 * MINUTE),
     warning(STORMS[0]!, now - 6 * MINUTE, 40),
   ];

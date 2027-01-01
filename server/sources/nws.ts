@@ -63,7 +63,9 @@ function eventKey({ properties: p }: NwsFeature, vtec: ReturnType<typeof parseVt
     const first = p.references?.map((reference) => reference.identifier).sort()[0];
     return `nws-${(first ?? p.id).replace(/^urn:oid:/, '')}`;
   }
-  const year = new Date(vtec.begins ?? vtec.ends ?? Date.parse(p.sent)).getUTCFullYear();
+  // Numbers restart each year. The end time is the one date every statement repeats: updates blank
+  // out the start, which would split a warning that runs over New Year into two.
+  const year = new Date(vtec.ends ?? Date.parse(p.sent)).getUTCFullYear();
   // Tornado watches are numbered nationally, and each local office repeats the same one.
   const office = vtec.phenomenon === 'TO' && vtec.significance === 'A' ? 'US' : vtec.office;
   return ['nws', office, vtec.phenomenon, vtec.significance, vtec.number, year].join('-');
