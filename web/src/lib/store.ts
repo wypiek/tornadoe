@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { distanceTo } from '#shared/geo.ts';
 import { urgency } from '#shared/hazards.ts';
 import type { HazardEvent, LngLat, Status, StreamMessages } from '#shared/types.ts';
+import { unit } from './format.ts';
 
 export type Tab = 'alerts' | 'quakes' | 'near';
 
@@ -37,7 +38,7 @@ let state: State = {
   tab: 'alerts',
   selectedId: decodeURIComponent(location.hash.slice(1)) || null,
   me: saved.me ?? null,
-  radiusKm: saved.radiusKm ?? 320,
+  radiusKm: saved.radiusKm ?? 200 * unit.km,
   notify: saved.notify ?? false,
   picking: false,
   exploring: false,
@@ -81,20 +82,32 @@ export function select(id: string | null): void {
 export function connect(): void {
   const source = new EventSource('/api/stream');
   let skew = 0;
+  let first = true;
+  /** Every id ever received, so that a renamed or repeated event is not news. */
+  const seen = new Set<string>();
+  const announce = (events: HazardEvent[], quietly = false) => {
+    for (const event of events) {
+      const isNews = ![event.id, ...event.aliases].some((id) => seen.has(id));
+      seen.add(event.id);
+      if (isNews && !quietly) for (const listener of arrivals) listener(event);
+    }
+  };
   const on = <T extends keyof StreamMessages>(type: T, handle: (data: StreamMessages[T]) => void) =>
     source.addEventListener(type, (message) => handle(JSON.parse(message.data) as StreamMessages[T]));
 
   on('snapshot', ({ now, events, status }) => {
     skew = now - Date.now();
     setState({ events, status, now, link: 'live' });
+    // After a reconnection, what came in meanwhile still has to be announced.
+    announce(events, first);
+    first = false;
     if (state.selectedId) select(state.selectedId);
   });
   on('upsert', (incoming) => {
-    const known = new Set(state.events.map((event) => event.id));
     const updated = new Map(state.events.map((event) => [event.id, event]));
     for (const event of incoming) updated.set(event.id, event);
     setState({ events: [...updated.values()] });
-    for (const event of incoming) if (!known.has(event.id)) for (const listener of arrivals) listener(event);
+    announce(incoming);
   });
   on('remove', (ids) => setState({ events: state.events.filter((event) => !ids.includes(event.id)) }));
   on('status', (status) => setState({ status }));

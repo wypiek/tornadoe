@@ -114,6 +114,8 @@ export function App() {
     () =>
       onArrival((event) => {
         const state = getState();
+        // Agencies add quakes hours late, and a long disconnection brings a pile of them at once.
+        if (event.quake && event.startedAt < state.now - 3_600_000) return;
         const km = state.me ? distanceTo(event, state.me) : null;
         const isNear = km !== null && km <= state.radiusKm;
         if (!event.alert && event.quake!.magnitude < 4.5 && !isNear) return;

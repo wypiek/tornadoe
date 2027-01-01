@@ -1,0 +1,12 @@
+# For the Caddy that is installed on this machine, not for Docker:
+#   sudo caddy run --envfile .env
+# Caddy gets and renews the HTTPS certificate for DOMAIN by itself.
+
+{$DOMAIN:localhost} {
+	# Everything but the live alerts is compressed. Older versions of Caddy would hold those back
+	# to compress them, and nobody would see an alert until enough of them had piled up.
+	@still not path /api/stream
+	encode @still zstd gzip
+
+	reverse_proxy 127.0.0.1:{$PORT:8787}
+}

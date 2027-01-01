@@ -58,6 +58,8 @@ export const commands = [alerts.toJSON(), active.toJSON()];
 export interface CommandContext {
   db: Database;
   events: () => HazardEvent[];
+  /** Whether the Weather Service feed is down, so that no alerts means nothing. */
+  blind: () => boolean;
   publicUrl: string | null;
   defaultMinMagnitude: number;
 }
@@ -95,7 +97,7 @@ const noChannel = (channelId: string | null) =>
     : "There's no channel I can post in. Give me View Channel, Send Messages and Embed Links in one, then pick it with `/alerts set`.";
 
 export async function handleCommand(interaction: ChatInputCommandInteraction<'cached'>, context: CommandContext) {
-  const { db, events, publicUrl, defaultMinMagnitude } = context;
+  const { db, events, blind, publicUrl, defaultMinMagnitude } = context;
   const { guild } = interaction;
   const reply = (content: string) => interaction.reply({ content, flags: MessageFlags.Ephemeral });
 
@@ -103,11 +105,12 @@ export async function handleCommand(interaction: ChatInputCommandInteraction<'ca
     const current = events()
       .filter((event) => event.alert)
       .sort((a, b) => urgency(b) - urgency(a));
-    if (current.length === 0) return reply('No tornado or tsunami alerts are active right now.');
+    const warning = "The National Weather Service feed isn't reaching me right now, so I may be missing alerts. Check https://www.weather.gov/alerts.";
+    if (current.length === 0) return reply(blind() ? warning : 'No tornado or tsunami alerts are active in the United States right now.');
     const shown = current.slice(0, 5);
     const more = current.length - shown.length;
     return interaction.reply({
-      ...(more > 0 && { content: `The 5 most urgent alerts, out of ${current.length} active.` }),
+      content: [more > 0 && `The 5 most urgent alerts, out of ${current.length} active.`, blind() && warning].filter(Boolean).join('\n'),
       embeds: shown.map((event) => alertEmbed(event, publicUrl)),
       flags: MessageFlags.Ephemeral,
     });

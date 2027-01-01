@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "description": "Live tornado, earthquake and tsunami alerts on a globe and in Discord.",
-  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.18"

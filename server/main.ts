@@ -11,7 +11,7 @@ import { parseUsgs, USGS_URL } from './sources/usgs.ts';
 import { Store } from './store.ts';
 
 const TICK = 15_000;
-const userAgent = `Tornadoe/1.0${config.nwsContact ? ` (${config.nwsContact})` : ''}`;
+const AGENT = 'Tornadoe/1.0';
 
 const store = new Store();
 const db = new Database(config.dataDir);
@@ -40,6 +40,7 @@ const bot = config.discordToken
       token: config.discordToken,
       db,
       events: () => store.all(),
+      blind: () => feeds.some(({ status }) => status.id === 'nws' && status.stale),
       publicUrl: config.publicUrl,
       minMagnitude: config.discordMinMagnitude,
       onStatus: publishStatus,
@@ -64,7 +65,7 @@ if (config.demo) {
       name: 'National Weather Service',
       url: NWS_URL,
       everyMs: 30_000,
-      headers: { 'user-agent': userAgent },
+      headers: { 'user-agent': config.nwsContact ? `${AGENT} (${config.nwsContact})` : AGENT },
       parse: parseNws,
       onEvents: (events) => store.replace('nws', events),
       onStatus: publishStatus,
@@ -74,7 +75,7 @@ if (config.demo) {
       name: 'U.S. Geological Survey',
       url: USGS_URL,
       everyMs: 60_000,
-      headers: { 'user-agent': userAgent },
+      headers: { 'user-agent': AGENT },
       parse: parseUsgs,
       onEvents: (events) => store.replace('usgs', events),
       onStatus: publishStatus,

@@ -20,6 +20,7 @@ export interface BotOptions {
   token: string;
   db: Database;
   events: () => HazardEvent[];
+  blind: () => boolean;
   publicUrl: string | null;
   minMagnitude: number;
   onStatus: () => void;
@@ -76,6 +77,7 @@ export class Bot {
           await handleCommand(interaction, {
             db: options.db,
             events: options.events,
+            blind: options.blind,
             publicUrl: options.publicUrl,
             defaultMinMagnitude: options.minMagnitude,
           });
