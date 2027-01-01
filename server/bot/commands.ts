@@ -9,8 +9,8 @@ import {
 import { urgency } from '../../shared/hazards.ts';
 import type { HazardEvent, Kind } from '../../shared/types.ts';
 import type { Database } from '../db.ts';
-import { channelFor } from './channels.ts';
-import { alertEmbed } from './embeds.ts';
+import { canAttach, channelFor } from './channels.ts';
+import { alertEmbed, alertMessage } from './embeds.ts';
 
 const KINDS: { kind: Kind; label: string }[] = [
   { kind: 'tornado', label: 'Tornadoes' },
@@ -60,6 +60,7 @@ export interface CommandContext {
   events: () => HazardEvent[];
   /** Whether the Weather Service feed is down, so that no alerts means nothing. */
   blind: () => boolean;
+  banner: (event: HazardEvent) => Promise<Buffer>;
   publicUrl: string | null;
   defaultMinMagnitude: number;
 }
@@ -73,7 +74,7 @@ function sample(): HazardEvent {
     kind: 'tornado',
     level: 'warning',
     title: 'Test alert',
-    place: 'no real hazard',
+    place: 'your server',
     startedAt: now,
     updatedAt: now,
     expiresAt: null,
@@ -97,7 +98,7 @@ const noChannel = (channelId: string | null) =>
     : "There's no channel I can post in. Give me View Channel, Send Messages and Embed Links in one, then pick it with `/alerts set`.";
 
 export async function handleCommand(interaction: ChatInputCommandInteraction<'cached'>, context: CommandContext) {
-  const { db, events, blind, publicUrl, defaultMinMagnitude } = context;
+  const { db, events, blind, banner, publicUrl, defaultMinMagnitude } = context;
   const { guild } = interaction;
   const reply = (content: string) => interaction.reply({ content, flags: MessageFlags.Ephemeral });
 
@@ -136,8 +137,9 @@ export async function handleCommand(interaction: ChatInputCommandInteraction<'ca
   if (subcommand === 'test') {
     if (!channel) return reply(noChannel(settings.channelId));
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-    await channel.send({ embeds: [alertEmbed(sample(), null)] });
-    return interaction.editReply(`Sent a test alert to ${channel}.`);
+    const pictured = canAttach(channel);
+    await channel.send(await alertMessage([sample()], { publicUrl: null, banner, canAttach: pictured }));
+    return interaction.editReply(`Sent a test alert to ${channel}.${pictured ? '' : ' To see a picture with each alert, give me Attach Files there.'}`);
   }
 
   const list = KINDS.map(({ kind, label }) => {

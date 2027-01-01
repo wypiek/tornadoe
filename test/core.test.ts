@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { distanceKm, distanceTo } from '../shared/geo.ts';
 import type { HazardEvent } from '../shared/types.ts';
@@ -79,7 +80,7 @@ test('a feed goes stale when it stops answering, and recovers', async () => {
 test('browsers get a snapshot, then live changes', async () => {
   const events = [warning('a')];
   const status = { demo: false, feeds: [], bot: { state: 'off', servers: 0, inviteUrl: null } } as const;
-  const { app, broadcast } = createHttp({ webDir: '/nowhere', events: () => events, status: () => ({ ...status, feeds: [] }) });
+  const { app, broadcast } = createHttp({ webDir: '/nowhere', publicUrl: null, blind: () => false, events: () => events, status: () => ({ ...status, feeds: [] }) });
   const url = await app.listen({ port: 0, host: '127.0.0.1' });
   try {
     assert.deepEqual(await (await fetch(`${url}/api/health`)).json(), { ok: true });
@@ -102,4 +103,15 @@ test('distance is zero inside an area, and works across the date line', () => {
   assert.ok(Math.abs(distanceTo(square, [-97.5, 34])! - 111) < 2);
   assert.ok(Math.abs(distanceKm([179.5, 0], [-179.5, 0]) - 111) < 2);
   assert.equal(distanceTo(warning('b'), [0, 0]), null);
+});
+
+test('the server only uses packages that the Docker image keeps', () => {
+  const { dependencies } = JSON.parse(readFileSync('package.json', 'utf8'));
+  const files = ['server', 'shared'].flatMap((dir) => readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.ts')).map((file) => `${dir}/${file}`));
+  for (const file of files) {
+    const code = readFileSync(file, 'utf8').replace(/import type [^;]+;/g, '');
+    for (const [, name] of code.matchAll(/(?:from |import |require\(|resolve\(|\)\()'((?:@[\w-]+\/)?[a-z][\w.-]*)(?:\/[^']*)?'/g)) {
+      assert.ok(name! in dependencies, `${file} uses ${name}`);
+    }
+  }
 });

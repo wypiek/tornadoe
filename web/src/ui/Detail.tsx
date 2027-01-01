@@ -1,9 +1,10 @@
 import { compass } from '#shared/hazards.ts';
+import { count } from '#shared/summary.ts';
 import type { HazardEvent } from '#shared/types.ts';
 import { GlassButton } from '@/components/liquid-glass';
 import { LCDDisplay } from '@/vendor/analog/registry/components/analog/LCDDisplay';
 import { NeedleGauge } from '@/vendor/analog/registry/components/analog/NeedleGauge';
-import { ago, clock, count, distance, placeOf, speed } from '../lib/format.ts';
+import { ago, clock, distance, placeOf, speed } from '../lib/format.ts';
 import { select, useStore } from '../lib/store.ts';
 import { Card } from './Card.tsx';
 import { KindSticker } from './stickers.tsx';

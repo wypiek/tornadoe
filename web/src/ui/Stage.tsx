@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react';
 import type { ReactNode } from 'react';
+import { biggestOf, plural, summarize } from '#shared/summary.ts';
 import type { HazardEvent } from '#shared/types.ts';
-import { distance, meta, placeOf, plural, refuge } from '../lib/format.ts';
+import { distance, meta, placeOf, refuge } from '../lib/format.ts';
 import {
   isStale, select, selectAlerts, selectInside, selectMood, selectQuakes, useStore,
 } from '../lib/store.ts';
@@ -87,16 +88,10 @@ function Alerts() {
   const inside = useStore(selectInside);
   const link = useStore((state) => state.link);
   const stale = useStore((state) => isStale(state, 'nws'));
-  const count = (kind: HazardEvent['kind'], ...levels: HazardEvent['level'][]) =>
-    alerts.filter((event) => event.kind === kind && levels.includes(event.level)).length;
 
-  const warnings = count('tornado', 'warning', 'emergency');
-  const watches = count('tornado', 'watch');
-  const waves = count('tsunami', 'warning', 'advisory', 'watch');
-  const coverage = 'These alerts cover the United States and its territories.';
-
-  let headline = 'No tornado alerts';
-  let sub: ReactNode = `No tsunami alerts either. ${coverage}`;
+  const summary = summarize(alerts);
+  let { headline } = summary;
+  let sub: ReactNode = summary.sub;
   if (link === 'connecting') {
     headline = 'Looking up';
     sub = 'Getting the latest alerts.';
@@ -113,15 +108,6 @@ function Alerts() {
     const { title, advice } = refuge(inside);
     headline = title;
     sub = `You're inside a ${inside.title.toLowerCase()} for ${inside.place}. ${advice}`;
-  } else if (warnings > 0) {
-    headline = plural(warnings, 'tornado warning');
-    sub = watches > 0 ? `And ${plural(watches, 'tornado watch', 'tornado watches')}. ${coverage}` : coverage;
-  } else if (waves > 0) {
-    headline = plural(waves, 'tsunami alert');
-    sub = coverage;
-  } else if (watches > 0) {
-    headline = plural(watches, 'tornado watch', 'tornado watches');
-    sub = 'Conditions are right for tornadoes. No warnings yet.';
   }
 
   return (
@@ -137,7 +123,7 @@ function Quakes() {
   const stale = useStore((state) => isStale(state, 'usgs'));
   const now = useStore((state) => state.now);
   const felt = quakes.filter((event) => event.quake!.magnitude >= LISTED_MAGNITUDE);
-  const biggest = felt.reduce<HazardEvent | null>((a, b) => (a && a.quake!.magnitude >= b.quake!.magnitude ? a : b), null);
+  const biggest = biggestOf(felt);
 
   return (
     <>

@@ -1,6 +1,4 @@
-import type { Theme } from './palette.ts';
-import { MOODS } from './palette.ts';
-import type { Mood } from './store.ts';
+import { type Mood, MOODS, PATTERN, type Theme } from '#shared/look.ts';
 
 /**
  * The flat colour behind the planet, with one pattern that says what is going on: rings run
@@ -36,14 +34,6 @@ void main() {
 
 const VERTEX = `#version 300 es
 in vec2 at; void main() { gl_Position = vec4(at, 0., 1.); }`;
-
-const LOOK: Record<Mood, { spiral: number; strength: number }> = {
-  calm: { spiral: 0, strength: 0 },
-  watch: { spiral: 1, strength: 0.7 },
-  warning: { spiral: 1, strength: 1 },
-  quakes: { spiral: 0, strength: 1 },
-  near: { spiral: 0, strength: 1 },
-};
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
@@ -127,7 +117,7 @@ export function createBackdrop(canvas: HTMLCanvasElement): Backdrop | null {
     },
     mood: (mood, theme, rim) => {
       const { bg, band } = MOODS[theme][mood];
-      target = { ...LOOK[mood], bg: rgb(bg), band: rgb(band), rim: rgb(rim) };
+      target = { ...PATTERN[mood], bg: rgb(bg), band: rgb(band), rim: rgb(rim) };
       shown ??= target;
     },
     destroy: () => cancelAnimationFrame(frame),

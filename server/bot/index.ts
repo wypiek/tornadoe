@@ -11,16 +11,17 @@ import {
 import type { BotStatus, HazardEvent } from '../../shared/types.ts';
 import type { Database } from '../db.ts';
 import { log } from '../log.ts';
-import { channelFor, NEEDED } from './channels.ts';
+import { canAttach, channelFor, WANTED } from './channels.ts';
 import { commands, handleCommand } from './commands.ts';
 import { deliveryKeys, dueFor } from './dispatch.ts';
-import { alertEmbed, EMBEDS_PER_MESSAGE } from './embeds.ts';
+import { alertMessage, EMBEDS_PER_MESSAGE } from './embeds.ts';
 
 export interface BotOptions {
   token: string;
   db: Database;
   events: () => HazardEvent[];
   blind: () => boolean;
+  banner: (event: HazardEvent) => Promise<Buffer>;
   publicUrl: string | null;
   minMagnitude: number;
   onStatus: () => void;
@@ -56,7 +57,7 @@ export class Bot {
         log.info(`Discord bot is online as ${client.user.tag} in ${client.guilds.cache.size} server(s)`);
         this.#inviteUrl = client.generateInvite({
           scopes: [OAuth2Scopes.Bot, OAuth2Scopes.ApplicationsCommands],
-          permissions: NEEDED,
+          permissions: WANTED,
         });
         this.#setState('online');
         client.application.commands.set(commands).catch((error) => log.error('Could not register commands', error));
@@ -78,6 +79,7 @@ export class Bot {
             db: options.db,
             events: options.events,
             blind: options.blind,
+            banner: options.banner,
             publicUrl: options.publicUrl,
             defaultMinMagnitude: options.minMagnitude,
           });
@@ -148,7 +150,7 @@ export class Bot {
   }
 
   async #deliverTo(guild: Guild): Promise<void> {
-    const { db, events, publicUrl, minMagnitude } = this.#options;
+    const { db, events, publicUrl, minMagnitude, banner } = this.#options;
     if ((this.#resting.get(guild.id) ?? 0) > Date.now()) return;
     try {
       const settings = db.settings(guild.id);
@@ -162,7 +164,7 @@ export class Bot {
 
       for (let i = 0; i < due.length; i += EMBEDS_PER_MESSAGE) {
         const batch = due.slice(i, i + EMBEDS_PER_MESSAGE);
-        await channel.send({ embeds: batch.map((event) => alertEmbed(event, publicUrl)) });
+        await channel.send(await alertMessage(batch, { publicUrl, banner, canAttach: canAttach(channel) }));
         db.recordDelivery(guild.id, batch.flatMap(deliveryKeys));
       }
       this.#resting.delete(guild.id);

@@ -1,9 +1,12 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import type { ServerResponse } from 'node:http';
+import { join } from 'node:path';
 import fastifyStatic from '@fastify/static';
-import Fastify from 'fastify';
+import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import type { HazardEvent, Status, StreamMessages } from '../shared/types.ts';
+import { banner, eventScene, worldScene } from './banner.ts';
 import { log } from './log.ts';
+import { preview, withPreview } from './preview.ts';
 
 const TILES = 'https://tiles.openfreemap.org';
 
@@ -28,11 +31,15 @@ const MAX_BACKLOG = 4 * 1024 * 1024;
 
 export interface HttpOptions {
   webDir: string;
+  /** The address people know the site by. Null: whatever address they used. */
+  publicUrl: string | null;
   events: () => HazardEvent[];
+  /** Whether the Weather Service feed is silent, so that no alerts means nothing. */
+  blind: () => boolean;
   status: () => Status;
 }
 
-export function createHttp({ webDir, events, status }: HttpOptions) {
+export function createHttp({ webDir, publicUrl, events, blind, status }: HttpOptions) {
   const app = Fastify({ logger: false, forceCloseConnections: true });
   const clients = new Set<ServerResponse>();
 
@@ -41,6 +48,17 @@ export function createHttp({ webDir, events, status }: HttpOptions) {
   app.get('/api/health', async () => ({ ok: true }));
   app.get('/api/status', async () => status());
   app.get('/api/events', async () => events());
+
+  const find = (id: string) => events().find((event) => event.id === id) ?? null;
+  const sendBanner = async (reply: FastifyReply, event: HazardEvent | null) =>
+    reply
+      .type('image/png')
+      .header('cache-control', 'public, max-age=60')
+      .send(await banner(event ? eventScene(event) : worldScene(events(), blind())));
+
+  app.get('/banner.png', (_request, reply) => sendBanner(reply, null));
+  // A link outlives its event. By then the picture shows the world as it is.
+  app.get<{ Params: { file: string } }>('/banner/:file', (request, reply) => sendBanner(reply, find(request.params.file.replace(/\.png$/, ''))));
 
   const frame = <T extends keyof StreamMessages>(type: T, data: StreamMessages[T]) =>
     `event: ${type}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -70,8 +88,17 @@ export function createHttp({ webDir, events, status }: HttpOptions) {
   app.addHook('onClose', async () => clearInterval(heartbeat));
 
   if (existsSync(webDir)) {
+    const html = readFileSync(join(webDir, 'index.html'), 'utf8');
+    const page = (request: FastifyRequest, reply: FastifyReply, event: HazardEvent | null) => {
+      const origin = publicUrl ?? `${request.protocol}://${request.host}`;
+      const scene = event ? eventScene(event) : worldScene(events(), blind());
+      return reply.type('text/html; charset=utf-8').header('cache-control', 'no-cache').send(withPreview(html, preview(origin, event, scene)));
+    };
+    app.get('/', (request, reply) => page(request, reply, null));
+    app.get<{ Params: { id: string } }>('/e/:id', (request, reply) => page(request, reply, find(request.params.id)));
     app.register(fastifyStatic, {
       root: webDir,
+      index: false,
       cacheControl: false,
       setHeaders: (response, path) => {
         // Vite puts a content hash in everything under assets/.

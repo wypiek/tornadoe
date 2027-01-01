@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { distanceTo } from '#shared/geo.ts';
 import { urgency } from '#shared/hazards.ts';
+import type { Mood } from '#shared/look.ts';
+import { alertsIn, quakesIn } from '#shared/summary.ts';
 import type { HazardEvent, LngLat, Status, StreamMessages } from '#shared/types.ts';
 import { unit } from './format.ts';
 
@@ -18,6 +20,8 @@ export interface State {
   radiusKm: number;
   notify: boolean;
   picking: boolean;
+  /** Someone followed a link to an event that has since ended. */
+  gone: boolean;
   /** The planet fills the page, so there is no flat colour left to write on. */
   exploring: boolean;
 }
@@ -36,11 +40,12 @@ let state: State = {
   link: 'connecting',
   now: Date.now(),
   tab: 'alerts',
-  selectedId: decodeURIComponent(location.hash.slice(1)) || null,
+  selectedId: /^\/e\/(.+)/.test(location.pathname) ? decodeURIComponent(location.pathname.slice(3)) : null,
   me: saved.me ?? null,
   radiusKm: saved.radiusKm ?? 200 * unit.km,
   notify: saved.notify ?? false,
   picking: false,
+  gone: false,
   exploring: false,
 };
 
@@ -75,8 +80,8 @@ export function useStore<T>(select: (state: State) => T): T {
 
 export function select(id: string | null): void {
   const event = state.events.find((candidate) => candidate.id === id);
-  history.replaceState(null, '', id ? `#${encodeURIComponent(id)}` : location.pathname);
-  setState({ selectedId: id, ...(event && state.tab !== 'near' && { tab: event.quake ? 'quakes' : 'alerts' }) });
+  history.replaceState(null, '', id ? `/e/${encodeURIComponent(id)}` : '/');
+  setState({ selectedId: id, gone: false, ...(event && state.tab !== 'near' && { tab: event.quake ? 'quakes' : 'alerts' }) });
 }
 
 export function connect(): void {
@@ -101,7 +106,11 @@ export function connect(): void {
     // After a reconnection, what came in meanwhile still has to be announced.
     announce(events, first);
     first = false;
-    if (state.selectedId) select(state.selectedId);
+    if (state.selectedId) {
+      const gone = !events.some(({ id }) => id === state.selectedId);
+      select(gone ? null : state.selectedId);
+      setState({ gone });
+    }
   });
   on('upsert', (incoming) => {
     const updated = new Map(state.events.map((event) => [event.id, event]));
@@ -125,12 +134,8 @@ function memo<A extends unknown[], R>(compute: (...args: A) => R): (...args: A) 
   };
 }
 
-const alertsOf = memo((events: HazardEvent[]) =>
-  events.filter((event) => event.alert).sort((a, b) => urgency(b) - urgency(a)),
-);
-const quakesOf = memo((events: HazardEvent[]) =>
-  events.filter((event) => event.quake).sort((a, b) => b.startedAt - a.startedAt),
-);
+const alertsOf = memo(alertsIn);
+const quakesOf = memo(quakesIn);
 const nearOf = memo((events: HazardEvent[], me: LngLat | null, radiusKm: number) =>
   !me
     ? []
@@ -157,9 +162,6 @@ export const selectInside = (s: State) => insideOf(s.events, s.me);
 
 export const isStale = (s: State, feed: 'nws' | 'usgs') =>
   s.link === 'lost' || (s.status?.feeds.some(({ id, stale }) => id === feed && stale) ?? false);
-
-/** The state of the world as one word. It picks the page's colour. */
-export type Mood = 'calm' | 'watch' | 'warning' | 'quakes' | 'near';
 
 export function selectMood(s: State): Mood {
   if (selectInside(s)) return 'warning';

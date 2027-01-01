@@ -1,13 +1,10 @@
 import type { CSSProperties } from 'react';
+import { FUNNEL, HAZARD, WAVE } from '#shared/look.ts';
 import type { HazardEvent, Kind } from '#shared/types.ts';
-import { HAZARD } from '../lib/palette.ts';
-
-/** x, y, width of each band of the funnel, top to bottom, in a 64-unit box. */
-const BANDS = [[8, 9, 48], [14, 20.5, 37], [17, 32, 25], [25, 43.5, 15], [29, 55, 8]] as const;
 
 function Funnel({ hollow }: { hollow: boolean }) {
   const bands = (extra: number, fill: string) =>
-    BANDS.map(([x, y, width], i) => (
+    FUNNEL.map(([x, y, width], i) => (
       <rect key={y} className="band" style={{ '--i': i } as CSSProperties} x={x - extra} y={y - extra} width={width + extra * 2} height={8 + extra * 2} rx={4 + extra} fill={fill} />
     ));
   return (
@@ -18,8 +15,6 @@ function Funnel({ hollow }: { hollow: boolean }) {
     </>
   );
 }
-
-const WAVE = 'M5 50V37C9 20 23 8 41 11c11 2 17 9 18 17-5-5-12-6-17-3-6 4-5 12 1 15 4 2 10 2 16 0v10z';
 
 function Wave({ hollow }: { hollow: boolean }) {
   return (

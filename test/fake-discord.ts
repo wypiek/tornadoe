@@ -3,18 +3,19 @@ import type { AddressInfo } from 'node:net';
 import { type WebSocket, WebSocketServer } from 'ws';
 
 const BOT = { id: '900', username: 'tornadoe', discriminator: '0', avatar: null, bot: true };
-const ALLOW = String(0x400 | 0x800 | 0x4000); // View Channel, Send Messages, Embed Links
+const ALLOW = String(0x400 | 0x800 | 0x4000 | 0x8000); // View Channel, Send Messages, Embed Links, Attach Files
+const FILES = String(0x8000);
 
 export interface FakeGuild {
   id: string;
   systemChannel?: string;
   /** Ids in the order Discord lists them. `closed` ones deny the bot everything. */
-  channels: { id: string; closed?: boolean }[];
+  channels: { id: string; closed?: boolean; noFiles?: boolean }[];
 }
 
 /** Enough of Discord's gateway and REST API for a bot to log in, join servers and post. */
 export class FakeDiscord {
-  readonly posts: { channel: string; body: any }[] = [];
+  readonly posts: { channel: string; body: any; file?: Buffer }[] = [];
   readonly attempts = new Map<string, number>();
   readonly commands: any[] = [];
   /** Channels whose posts Discord refuses, whatever the permissions say. */
@@ -24,7 +25,7 @@ export class FakeDiscord {
   #sequence = 0;
   #answers = new Map<string, (body: any) => void>();
   #http = createServer(async (request, response) => {
-    const body = await read(request);
+    const { body, file } = await read(request);
     const path = request.url!.replace(/^\/api\/v\d+/, '');
     const answer = (status: number, value: unknown) =>
       response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(value));
@@ -46,7 +47,11 @@ export class FakeDiscord {
     if (!channel) return answer(404, { code: 0, message: `Nothing at ${path}` });
     this.attempts.set(channel, (this.attempts.get(channel) ?? 0) + 1);
     if (this.broken.has(channel)) return answer(403, { code: 50013, message: 'Missing Permissions' });
-    this.posts.push({ channel, body });
+    const length = (body.embeds ?? []).flatMap((embed: any) => [
+      embed.title, embed.description, embed.footer?.text, ...(embed.fields ?? []).flatMap((field: any) => [field.name, field.value]),
+    ]).join('').length;
+    if (length > 6000) return answer(400, { code: 50035, message: 'Embed size exceeds maximum size of 6000' });
+    this.posts.push({ channel, body, ...(file && { file }) });
     const sent = { id: String(5000 + this.posts.length), channel_id: channel, author: BOT, timestamp: new Date().toISOString() };
     return answer(200, { ...sent, content: '', embeds: [], attachments: [], mentions: [], mention_roles: [], type: 0 });
   });
@@ -85,9 +90,9 @@ export class FakeDiscord {
       system_channel_id: guild.systemChannel ?? null, unavailable: false,
       roles: [{ id: guild.id, name: '@everyone', permissions: ALLOW, position: 0 }],
       members: [{ user: BOT, roles: [], joined_at: '2020-01-01T00:00:00Z' }],
-      channels: guild.channels.map(({ id, closed }, position) => ({
+      channels: guild.channels.map(({ id, closed, noFiles }, position) => ({
         id, type: 0, name: `channel-${id}`, position,
-        permission_overwrites: closed ? [{ id: guild.id, type: 0, allow: '0', deny: ALLOW }] : [],
+        permission_overwrites: closed || noFiles ? [{ id: guild.id, type: 0, allow: '0', deny: closed ? ALLOW : FILES }] : [],
       })),
       threads: [], presences: [], voice_states: [], emojis: [], stickers: [], features: [], stage_instances: [],
       guild_scheduled_events: [], soundboard_sounds: [],
@@ -120,9 +125,13 @@ export class FakeDiscord {
   }
 }
 
-async function read(request: IncomingMessage): Promise<any> {
+async function read(request: IncomingMessage): Promise<{ body: any; file?: Buffer }> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) chunks.push(chunk as Buffer);
-  const text = Buffer.concat(chunks).toString();
-  return text ? JSON.parse(text) : undefined;
+  const raw = Buffer.concat(chunks);
+  const type = request.headers['content-type'] ?? '';
+  if (!type.startsWith('multipart/')) return { body: raw.length > 0 ? JSON.parse(raw.toString()) : undefined };
+  const form = await new Response(raw, { headers: { 'content-type': type } }).formData();
+  const file = form.get('files[0]') as File;
+  return { body: JSON.parse(form.get('payload_json') as string), file: Buffer.from(await file.arrayBuffer()) };
 }

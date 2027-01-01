@@ -1,4 +1,5 @@
 import type { Status } from '../shared/types.ts';
+import { banner, eventScene } from './banner.ts';
 import { Bot } from './bot/index.ts';
 import { config } from './config.ts';
 import { Database } from './db.ts';
@@ -16,6 +17,8 @@ const AGENT = 'Tornadoe/1.0';
 const store = new Store();
 const db = new Database(config.dataDir);
 const feeds: Feed[] = [];
+/** Also true until the first answer: links shared right after a restart must not say that all is well. */
+const blind = () => feeds.some(({ status }) => status.id === 'nws' && (status.stale || status.lastOkAt === null));
 
 const status = (): Status => ({
   demo: config.demo,
@@ -40,14 +43,15 @@ const bot = config.discordToken
       token: config.discordToken,
       db,
       events: () => store.all(),
-      blind: () => feeds.some(({ status }) => status.id === 'nws' && status.stale),
+      blind,
+      banner: (event) => banner(eventScene(event), true),
       publicUrl: config.publicUrl,
       minMagnitude: config.discordMinMagnitude,
       onStatus: publishStatus,
     })
   : null;
 
-const http = createHttp({ webDir: config.webDir, events: () => store.all(), status });
+const http = createHttp({ webDir: config.webDir, publicUrl: config.publicUrl, blind, events: () => store.all(), status });
 
 store.on('upsert', (events) => {
   http.broadcast('upsert', events);

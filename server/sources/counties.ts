@@ -5,8 +5,10 @@ import type { GeometryCollection, Polygon, MultiPolygon as TopoMultiPolygon, Top
 
 type County = (Polygon | TopoMultiPolygon) & { id: string };
 
-const atlas = createRequire(import.meta.url)('us-atlas/counties-10m.json') as unknown as Topology<{
-  counties: GeometryCollection;
+export const atlas = createRequire(import.meta.url)('us-atlas/counties-10m.json') as unknown as Topology<{
+  counties: GeometryCollection<{ name: string }>;
+  states: GeometryCollection<{ name: string }>;
+  nation: GeometryCollection;
 }>;
 
 const byFips = new Map(
