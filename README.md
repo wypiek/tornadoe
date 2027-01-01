@@ -2,7 +2,7 @@
 
 Live tornado, earthquake and tsunami alerts, on a globe and in Discord. Set your location to see what is happening around you. Everything runs on your own machine, and none of the data needs an API key.
 
-![The Quakes tab: 198 earthquakes in the last 24 hours, on a globe](docs/screenshot.webp)
+![The Quakes tab: 172 earthquakes in the last 24 hours, on a globe](docs/screenshot.webp)
 
 ## What it covers
 
@@ -104,7 +104,7 @@ npm run dev:web                 # the website, reloading as you edit
 npm test && npm run check
 ```
 
-`server/` polls the feeds, serves the site and runs the bot, all in one process. `web/` is the site. `shared/` is used by both. The bot's tests run against a small stand-in for Discord, in `test/fake-discord.ts`.
+`server/` polls the feeds, serves the site and runs the bot, all in one process. `web/` is the site. `shared/` is used by both. The rules for type, materials, shapes and colours are at the top of `web/src/app.css`. The bot's tests run against a small stand-in for Discord, in `test/fake-discord.ts`.
 
 ## Made with
 

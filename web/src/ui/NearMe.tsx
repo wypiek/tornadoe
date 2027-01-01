@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { count } from '#shared/summary.ts';
-import { GlassButton } from '@/components/liquid-glass';
-import { Dial } from '@/vendor/analog/registry/components/analog/Dial';
 import { Switch } from '@/vendor/analog/registry/components/analog/Switch';
-import { distance, placeOf, refuge, unit } from '../lib/format.ts';
+import { distance, refuge, unit } from '../lib/format.ts';
 import { isStale, selectInside, selectNear, setState, useStore } from '../lib/store.ts';
 import { Card } from './Card.tsx';
+import { Glass } from './Glass.tsx';
+import { DistanceDial } from './Instrument.tsx';
 import { Deck, Headline } from './Stage.tsx';
 
 export function Locate() {
@@ -36,12 +36,8 @@ export function Locate() {
         {picking ? 'Tap the globe' : "What's near you?"}
       </Headline>
       <div className="actions">
-        <GlassButton size="lg" material="tinted" className="bg-ink text-bg" onClick={locate} disabled={busy}>
-          {busy ? 'Finding you' : 'Use my location'}
-        </GlassButton>
-        <GlassButton size="lg" onClick={() => setState({ picking: !picking })}>
-          {picking ? 'Cancel' : 'Pick on the globe'}
-        </GlassButton>
+        <button type="button" className="button" onClick={locate} disabled={busy}>{busy ? 'Finding you' : 'Use my location'}</button>
+        <Glass as="button" type="button" className="button" onClick={() => setState({ picking: !picking })}>{picking ? 'Cancel' : 'Pick on the globe'}</Glass>
       </div>
     </>
   );
@@ -61,45 +57,34 @@ export function Radar() {
     setState({ notify: allowed });
   };
 
+  const title = inside ? refuge(inside).title : near.length > 0 ? `${count(near.length)} near you` : blind ? "Can't see it all" : 'All quiet here';
+  const text = inside
+    ? `You're inside a ${inside.title.toLowerCase()}. ${refuge(inside).advice}`
+    : blind
+      ? "Some of our sources aren't reaching us right now, so this may not be everything."
+      : near.length > 0
+        ? 'Every alert, and every quake of the last 24 hours. Turn the dial to look further.'
+        : 'No alerts, and no quakes in the last 24 hours. Turn the dial to look further. Tornado and tsunami alerts cover the United States only.';
+
   return (
-    <Card label="Near you">
-      <Headline
-        sub={
-          inside
-            ? `You're inside a ${inside.title.toLowerCase()}. ${refuge(inside).advice}`
-            : blind
-              ? "Some of our sources aren't reaching us right now, so this may not be everything."
-              : near.length > 0
-                ? `The closest is ${placeOf(near[0].event)}.`
-                : 'No quakes in the last 24 hours, and no alerts. Tornado and tsunami alerts cover the United States only.'
-        }
-      >
-        {inside ? refuge(inside).title : near.length > 0 ? `${count(near.length)} near you` : blind ? "Can't see it all" : 'All quiet here'}
-      </Headline>
-      <div className="radar">
-        <Dial
-          mode="knob"
-          variant="chrome"
-          aria-label={`How far around you to watch, in ${unit.name}`}
-          min={25}
-          max={600}
-          step={5}
-          fineStep={5}
-          coarseStep={50}
-          value={Math.round(radiusKm / unit.km)}
-          onValueChange={(value) => setState({ radiusKm: value * unit.km })}
-        />
-        <div>
-          <output>{distance(radiusKm)}</output>
-          <p>around you</p>
-          <button type="button" className="quiet" onClick={() => setState({ me: null, notify: false })}>Forget my location</button>
-        </div>
+    <Card
+      label="Near you"
+      title={title}
+      picture={
+        <DistanceDial value={Math.round(radiusKm / unit.km)} onChange={(value) => setState({ radiusKm: value * unit.km })}>
+          {distance(radiusKm)}
+        </DistanceDial>
+      }
+    >
+      <div className="reading">
+        <p>{text}</p>
+        <label className="notify">
+          <Switch className="switch" checked={notify} onCheckedChange={toggle} aria-label="Notify me about new events in this area" />
+          <span>{blocked ? 'Notifications are blocked in your browser' : 'Notify me while this page is open'}</span>
+        </label>
+        {near.length > 0 && <Deck items={near} />}
+        <button type="button" className="small" onClick={() => setState({ me: null, notify: false })}>Forget my location</button>
       </div>
-      <label className="notify">
-        <Switch variant="chrome" checked={notify} onCheckedChange={toggle} aria-label="Notify me about new events in this area" />
-        <span>{blocked ? 'Notifications are blocked in your browser' : 'Notify me while this page is open'}</span>
-      </label>
-      {near.length > 0 && <Deck items={near} />}
     </Card>
   );
 }

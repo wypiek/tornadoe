@@ -4,7 +4,7 @@ import { biggestOf, plural, summarize } from '#shared/summary.ts';
 import type { HazardEvent } from '#shared/types.ts';
 import { distance, meta, placeOf, refuge } from '../lib/format.ts';
 import {
-  isStale, select, selectAlerts, selectInside, selectMood, selectQuakes, useStore,
+  isStale, select, selectAlerts, selectInside, selectQuakes, useStore,
 } from '../lib/store.ts';
 import { DayStrip } from './DayStrip.tsx';
 import { Locate } from './NearMe.tsx';
@@ -35,10 +35,9 @@ export function Stage() {
 
 /** Words drop in one after another, and again whenever the news changes. */
 export function Headline({ children, sub }: { children: string; sub: ReactNode }) {
-  const sharp = useStore((state) => selectMood(state) === 'warning');
   return (
     <header>
-      <h1 key={children} data-sharp={sharp || undefined} aria-live="polite">
+      <h1 key={children} className="display" aria-live="polite">
         {children.split(' ').map((word, i) => (
           <motion.span
             key={i}
@@ -50,7 +49,7 @@ export function Headline({ children, sub }: { children: string; sub: ReactNode }
           </motion.span>
         ))}
       </h1>
-      <p className="sub">{sub}</p>
+      <p>{sub}</p>
     </header>
   );
 }
@@ -70,10 +69,10 @@ export function Deck({ items }: { items: { event: HazardEvent; km?: number }[] }
             transition={{ type: 'spring', stiffness: 380, damping: 26 }}
           >
             <motion.button type="button" whileTap={{ scale: 0.96 }} onClick={() => select(event.id)}>
-              <Sticker event={event} size={52} />
+              <Sticker event={event} size={48} />
               <span>
-                <b>{placeOf(event)}</b>
-                <small>{km === undefined ? meta(event, now) : km === 0 ? `You're inside it. ${meta(event, now)}` : `${distance(km)} away. ${meta(event, now)}`}</small>
+                <b className="label">{placeOf(event)}</b>
+                <small className="small">{km === undefined ? meta(event, now) : km === 0 ? `You're inside it. ${meta(event, now)}` : `${distance(km)} away. ${meta(event, now)}`}</small>
               </span>
             </motion.button>
           </motion.li>
