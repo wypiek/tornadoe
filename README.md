@@ -104,7 +104,7 @@ npm run dev:web                 # the website, reloading as you edit
 npm test && npm run check
 ```
 
-`server/` polls the feeds, serves the site and runs the bot, all in one process. `web/` is the site. `shared/` is used by both. The rules for type, materials, shapes and colours are at the top of `web/src/app.css`. The bot's tests run against a small stand-in for Discord, in `test/fake-discord.ts`.
+`server/` polls the feeds, serves the site and runs the bot, all in one process. `web/` is the site. `shared/` is used by both. The rules for type, materials, shapes and colours are at the top of `web/src/app.css`. The stopwatch, the magnitude meter and the distance knob are Blender models. Their sources, and how to take new pictures of them, are in `art/`. The bot's tests run against a small stand-in for Discord, in `test/fake-discord.ts`.
 
 ## Made with
 

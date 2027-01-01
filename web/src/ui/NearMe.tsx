@@ -71,10 +71,9 @@ export function Radar() {
       label="Near you"
       title={title}
       picture={
-        <DistanceDial value={Math.round(radiusKm / unit.km)} onChange={(value) => setState({ radiusKm: value * unit.km })}>
-          {distance(radiusKm)}
-        </DistanceDial>
+        <DistanceDial value={Math.round(radiusKm / unit.km)} onChange={(value) => setState({ radiusKm: value * unit.km })} />
       }
+      note={`Within ${distance(radiusKm)}`}
     >
       <div className="reading">
         <p>{text}</p>

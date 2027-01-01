@@ -12,7 +12,8 @@
  * Materials  White is for reading. Clear glass is for controls over the map. Ink is for the one
  *            thing to press, and for short notices.
  * Shape      What can be pressed is 48 px tall and fully round. What holds text has one corner
- *            radius. Pictures and instruments are round stickers with a white rim.
+ *            radius. Pictures are stickers with a white rim. The instruments are photographs of
+ *            real objects, cut out in the same way.
  * Order      Picture left, words right: in the list, in the toast and in every card.
  * Colour     The mood colours the page and nothing else. Hazard colours are for stickers and the
  *            map. Text is ink or paper.
@@ -397,62 +398,52 @@ main {
   filter: drop-shadow(var(--drop));
 }
 
-.magnitude,
-.instrument {
-  flex: none;
-  border: max(2.5px, calc(var(--size) * 0.07)) solid #fff;
-  border-radius: 50%;
-  box-shadow: var(--drop);
-}
-
 .magnitude {
   display: grid;
+  flex: none;
   place-items: center;
   width: var(--size);
   height: var(--size);
+  border: max(2.5px, calc(var(--size) * 0.07)) solid #fff;
+  border-radius: 50%;
+  box-shadow: var(--drop);
   background: #ff7a1a;
   color: #17131f;
   font: 700 calc(var(--size) * 0.38) var(--font-sans);
   letter-spacing: -0.05em;
 }
 
+/* The pictures leave room around the object, so the box hangs over the corner of the card. */
 .instrument {
-  --size: 112px;
+  --size: 156px;
   position: relative;
   display: block;
+  flex: none;
   width: var(--size);
   height: var(--size);
-  margin: 0;
-  background: var(--face, #17131f);
-  color: var(--reading, #fff);
+  margin: -18px -12px -14px -20px;
 
-  /* The library's own face is a moulded one. Ours is flat, and drawn by Instrument.tsx. */
+  /* Around the object, not around its picture. */
+  &:focus-visible {
+    outline-offset: -9px;
+  }
+
+  /* The gauge has a moulded face of its own. Ours is a photograph. */
+  &[data-slot],
   [data-slot^='needle-gauge'] {
-    position: static;
     background: none !important;
     box-shadow: none !important;
   }
+  [data-slot^='needle-gauge'] {
+    position: static;
+  }
 }
 
-.face {
+.photo {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-
-  svg,
-  b {
-    grid-area: 1 / 1;
-  }
-  b {
-    font: var(--label);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-  }
-  &[data-large] b {
-    font: var(--title);
-    letter-spacing: -0.05em;
-  }
+  overflow: visible;
+  filter: drop-shadow(var(--drop));
 }
 
 .switch {
@@ -581,6 +572,11 @@ main {
     flex: none;
     align-items: center;
     gap: 16px;
+
+    .label {
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
   }
   /* Everything between the heading and the button scrolls, if it has to. */
   .reading {
@@ -749,7 +745,8 @@ main {
     }
   }
   .instrument {
-    --size: 96px;
+    --size: 136px;
+    margin: -14px -12px -12px -16px;
   }
   .maplibregl-ctrl.maplibregl-ctrl-attrib {
     margin: 72px 12px 0 0;

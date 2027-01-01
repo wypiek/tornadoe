@@ -3,3 +3,8 @@ web/dist/
 data/
 .env
 *.log
+
+# Made by the scripts in art/
+art/faces/
+art/renders/
+art/studio.exr
