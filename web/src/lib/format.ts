@@ -1,3 +1,4 @@
+import { capital } from '#shared/hazards.ts';
 import { count, plural } from '#shared/summary.ts';
 import type { HazardEvent } from '#shared/types.ts';
 
@@ -9,10 +10,12 @@ export const distance = (km: number) => (imperial ? `${count(km * 0.621371)} mi`
 export const unit = imperial ? { name: 'miles', km: 1.609344 } : { name: 'kilometers', km: 1 };
 /** USGS measures places in kilometers ("48 km SE of Kastrí, Greece"), whatever the visitor is used to. */
 export const placeOf = ({ place }: HazardEvent) =>
-  place.replace(/^(\d+) km ([NSEW]+) of /, (_, km: string, way: string) => {
-    const far = distance(Number(km));
-    return far.startsWith('0 ') ? 'Near ' : `${far} ${way} of `;
-  });
+  capital(
+    place.replace(/^(\d+) km ([NSEW]+) of /, (_, km: string, way: string) => {
+      const far = distance(Number(km));
+      return far.startsWith('0 ') ? 'Near ' : `${far} ${way} of `;
+    }),
+  );
 export const speed = (kmh: number) => (imperial ? `${count(kmh * 0.621371)} mph` : `${count(kmh)} km/h`);
 
 export function ago(at: number, now: number): string {
@@ -28,10 +31,11 @@ export function left(until: number, now: number): string {
   return minutes < 90 ? `${minutes} min left` : `${plural(Math.round(minutes / 60), 'hour')} left`;
 }
 
-/** 23:04, or 3:23:04 once it runs past an hour. */
+/** 23:04, or 3:23:04 once it runs past an hour, or 12 h when seconds are beside the point. */
 export function clock(ms: number): string {
   const seconds = Math.max(0, Math.floor(ms / 1000));
   const [h, m, s] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
+  if (h >= 10) return `${h} h`;
   const two = (n: number) => String(n).padStart(2, '0');
   return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`;
 }

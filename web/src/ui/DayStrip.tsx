@@ -5,7 +5,7 @@ import { ago, placeOf } from '../lib/format.ts';
 import { select } from '../lib/store.ts';
 
 const DAY = 86_400_000;
-const WIDTH = 420;
+const WIDTH = 400;
 const HEIGHT = 92;
 
 /** The last 24 hours as a seismograph: one stroke per quake, as tall as it was strong. */
@@ -52,7 +52,7 @@ export function DayStrip({ quakes, now }: { quakes: HazardEvent[]; now: number }
           );
         })}
       </svg>
-      <figcaption>
+      <figcaption className="small">
         {hovered ? (
           <span>
             <b>{hovered.quake!.magnitude.toFixed(1)}</b> {placeOf(hovered)}, {ago(hovered.startedAt, now).toLowerCase()}

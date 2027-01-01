@@ -12,7 +12,7 @@ import {
   connect, getState, onArrival, select, selectInside, selectMood, selectSelected, setState, type Tab, useStore,
 } from './lib/store.ts';
 import { Detail } from './ui/Detail.tsx';
-import { CLEAR, Glass } from './ui/Glass.tsx';
+import { CLEAR, Glass, MILK } from './ui/Glass.tsx';
 import { Radar } from './ui/NearMe.tsx';
 import { Pins } from './ui/Pins.tsx';
 import { Stage } from './ui/Stage.tsx';
@@ -159,7 +159,7 @@ export function App() {
           <button type="button" className="note" onClick={() => select(inside.id)}>{refuge(inside).title}</button>
         )}
         {invite && (
-          <Glass as="a" className="invite" href={invite} target="_blank" rel="noreferrer">
+          <Glass as="a" className="button invite" aria-label="Add to Discord" href={invite} target="_blank" rel="noreferrer">
             <DiscordIcon />
             <span>Add to Discord</span>
           </Glass>
@@ -199,8 +199,8 @@ export function App() {
         {...CLEAR}
         className="tabs"
       />
-      <GlassToaster side="top" align="center" gather={false}>
-        {({ data }) => <GlassToast className="toast" icon={<Sticker event={data as HazardEvent} size={46} />} />}
+      <GlassToaster side="top" align="center" gather={false} {...MILK}>
+        {({ data }) => <GlassToast className="toast" icon={<Sticker event={data as HazardEvent} size={48} />} />}
       </GlassToaster>
     </>
   );

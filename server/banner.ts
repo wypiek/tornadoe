@@ -285,7 +285,7 @@ function paintPlanet(ctx: SKRSContext2D, scene: Scene): void {
 
 function paintNames(ctx: SKRSContext2D, projection: GeoProjection, areas: typeof counties, taken: Box[]): void {
   const { x, y, r } = PLANET;
-  face(ctx, 650, 25, 0, -0.02);
+  face(ctx, 700, 25, -0.02);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
@@ -332,8 +332,7 @@ function sticker(ctx: SKRSContext2D, event: HazardEvent, x: number, y: number, s
   circle(size / 2, 'rgb(0 0 0 / 0.16)', Math.max(2, size * 0.04));
   circle(size / 2, '#fff');
   circle(size / 2 - rim, HAZARD.earthquake);
-  const weight = Math.round(300 + event.quake.magnitude * 80);
-  face(ctx, Math.min(900, weight), size * 0.4, 0, -0.06);
+  face(ctx, 700, size * 0.38, -0.05);
   ctx.fillStyle = INK;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -382,9 +381,10 @@ function kindSticker(ctx: SKRSContext2D, kind: Kind, hollow: boolean, x: number,
   ctx.restore();
 }
 
-function face(ctx: SKRSContext2D, weight: number, size: number, sharp: number, tracking: number): void {
+/** The site's three weights: 900 announces, 700 names, 500 explains. */
+function face(ctx: SKRSContext2D, weight: 900 | 700 | 500, size: number, tracking: number): void {
   ctx.font = `${weight} ${size}px Geologica, "Geologica Ext"`;
-  ctx.fontVariationSettings = `'wght' ${weight}, 'SHRP' ${sharp}`;
+  ctx.fontVariationSettings = `'wght' ${weight}`;
   ctx.letterSpacing = `${size * tracking}px`;
 }
 
@@ -412,7 +412,7 @@ function paintWords(ctx: SKRSContext2D, scene: Scene): void {
     ctx.roundRect(x, 48 + (58 - height) / 2, width, height, height / 2);
     ctx.fill();
   };
-  face(ctx, 900, 28, 0, -0.05);
+  face(ctx, 900, 28, -0.05);
   const name = ctx.measureText('tornadoe').width;
   ctx.fillStyle = 'rgb(0 0 0 / 0.16)';
   ctx.beginPath();
@@ -421,24 +421,23 @@ function paintWords(ctx: SKRSContext2D, scene: Scene): void {
   pill(LEFT, name + 86, 58, '#fff');
   kindSticker(ctx, 'tornado', false, LEFT + 36, 77, 34);
   ctx.textBaseline = 'alphabetic';
-  face(ctx, 900, 28, 0, -0.05);
+  face(ctx, 900, 28, -0.05);
   ctx.fillStyle = INK;
   ctx.fillText('tornadoe', LEFT + 62, 86);
   if (scene.simulated) {
-    face(ctx, 700, 19, 0, -0.01);
-    const width = ctx.measureText('Simulated data').width + 36;
-    pill(LEFT + name + 102, width, 42, INK);
-    ctx.fillStyle = MOODS.day[scene.mood].bg;
-    ctx.fillText('Simulated data', LEFT + name + 120, 84);
+    face(ctx, 500, 20, 0);
+    const width = ctx.measureText('Simulated data').width + 52;
+    pill(LEFT + name + 102, width, 58, INK);
+    ctx.fillStyle = '#fff';
+    ctx.fillText('Simulated data', LEFT + name + 128, 84);
   }
 
-  const sharp = scene.mood === 'warning' ? 100 : 0;
   const width = 470;
   let size = 112;
   let headline: string[];
   do {
     size -= 4;
-    face(ctx, 900, size, sharp, -0.055);
+    face(ctx, 900, size, -0.05);
     headline = wrap(ctx, scene.headline, width, 9);
   } while (size > 56 && (headline.length > 3 || (headline.length > 2 && scene.rows.length > 1) || headline.some((line) => ctx.measureText(line).width > width)));
 
@@ -450,25 +449,23 @@ function paintWords(ctx: SKRSContext2D, scene: Scene): void {
   }
   y += 4 - size * 0.88 + size * 0.24;
 
-  const paragraph = (text: string, weight: number, font: number, most: number, alpha = 1) => {
-    face(ctx, weight, font, 0, weight > 600 ? -0.025 : -0.005);
-    ctx.globalAlpha = alpha;
+  const paragraph = (text: string, weight: 700 | 500, font: number, most: number) => {
+    face(ctx, weight, font, weight === 700 ? -0.02 : 0);
     for (const line of text.split('\n').flatMap((part) => wrap(ctx, part, font > 30 ? 450 : 425, most))) {
       y += font * 1.2;
       ctx.fillText(line, LEFT, y);
     }
-    ctx.globalAlpha = 1;
   };
-  if (scene.place) paragraph(scene.place, 800, 39, 3);
+  if (scene.place) paragraph(scene.place, 700, 39, 3);
   y += scene.place ? 12 : 2;
-  if (scene.note) paragraph(scene.note, 550, 26, 3, 0.88);
+  if (scene.note) paragraph(scene.note, 500, 26, 3);
 
   y += 18;
   for (const { event, text } of scene.rows) {
     if (y + 62 > HEIGHT - 16) break;
     sticker(ctx, event, LEFT + 27, y + 33, 54);
     ctx.textBaseline = 'middle';
-    face(ctx, 750, 26, 0, -0.03);
+    face(ctx, 700, 26, -0.02);
     const lines = wrap(ctx, text, 345, 2);
     ctx.fillStyle = INK;
     lines.forEach((line, i) => ctx.fillText(line, LEFT + 74, y + 34 + (i - (lines.length - 1) / 2) * 28));

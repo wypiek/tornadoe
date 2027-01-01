@@ -1,15 +1,23 @@
 @import './vendor/analog/theme.css';
 @import './vendor/analog/components.css';
-@import '@fontsource-variable/geologica/full.css';
+@import '@fontsource-variable/geologica/wght.css';
 @import 'maplibre-gl/dist/maplibre-gl.css';
 
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
-@theme {
-  --color-ink: var(--ink);
-  --color-bg: var(--bg);
-}
-
+/*
+ * The whole look, in one place. Anything new picks from this list.
+ *
+ * Type       Four sizes, three weights: 900 announces, 700 names, 500 explains.
+ * Materials  White is for reading. Clear glass is for controls over the map. Ink is for the one
+ *            thing to press, and for short notices.
+ * Shape      What can be pressed is 48 px tall and fully round. What holds text has one corner
+ *            radius. Pictures are stickers with a white rim. The instruments are photographs of
+ *            real objects, cut out in the same way.
+ * Order      Picture left, words right: in the list, in the toast and in every card.
+ * Colour     The mood colours the page and nothing else. Hazard colours are for stickers and the
+ *            map. Text is ink or paper.
+ */
 @property --bg {
   syntax: '<color>';
   inherits: true;
@@ -17,12 +25,26 @@
 }
 
 :root {
+  --font-sans: 'Geologica Variable', ui-rounded, system-ui, sans-serif;
+  --display: 900 clamp(56px, 6.1vw, 88px) / 0.9 var(--font-sans);
+  --title: 900 36px / 0.95 var(--font-sans);
+  --label: 700 17px / 1.2 var(--font-sans);
+  --text: 500 17px / 1.4 var(--font-sans);
+  --small: 500 14px / 1.3 var(--font-sans);
+
   --ink: #17131f;
   --paper: #ffffff;
-  --font-sans: 'Geologica Variable', ui-rounded, system-ui, sans-serif;
+  --faint: color-mix(in srgb, var(--ink) 7%, transparent);
+  --drop: 0 2px 0 rgb(0 0 0 / 0.16);
+
+  --press: 48px;
+  --round: 28px;
+  --column: 400px;
   --gutter: clamp(18px, 2.6vw, 40px);
-  --bar: calc(64px + max(20px, env(safe-area-inset-bottom)));
-  --tab-bar-accent: #17131f;
+  --edge: max(20px, env(safe-area-inset-bottom));
+  --bar: calc(62px + var(--edge));
+  --tab-bar-accent: var(--ink);
+
   color-scheme: light;
   transition: --bg 0.7s;
 }
@@ -31,7 +53,7 @@
   :root {
     --ink: #fffaf2;
     --paper: #17131f;
-    --tab-bar-accent: #ffffff;
+    --faint: color-mix(in srgb, var(--ink) 12%, transparent);
     color-scheme: dark;
   }
 }
@@ -47,8 +69,7 @@ body {
   overflow: hidden;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-sans);
-  font-variation-settings: 'SHRP' 0, 'CRSV' 0;
+  font: var(--text);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -56,6 +77,130 @@ body {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
+
+/* ── Type ── */
+
+.display {
+  width: max-content;
+  max-width: min(560px, calc(100vw - 2 * var(--gutter)));
+  font: var(--display);
+  letter-spacing: -0.05em;
+
+  span {
+    display: inline-block;
+    transform-origin: 0 100%;
+    white-space: pre;
+  }
+}
+
+.title {
+  font: var(--title);
+  letter-spacing: -0.05em;
+}
+
+.label,
+.button {
+  font: var(--label);
+  letter-spacing: -0.02em;
+}
+
+.small,
+.note {
+  font: var(--small);
+}
+
+p {
+  text-wrap: pretty;
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  b,
+  a {
+    font-weight: 700;
+  }
+}
+
+/* ── Pressables ── */
+
+.button,
+.note,
+.wordmark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--press);
+  padding-inline: 24px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.button {
+  cursor: pointer;
+  transition: scale 0.25s cubic-bezier(0.3, 2, 0.5, 1);
+
+  &:hover {
+    scale: 1.03;
+  }
+  &:active {
+    scale: 0.96;
+  }
+  svg {
+    width: 24px;
+  }
+}
+
+.button:not(.glass),
+.note,
+.close {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.wordmark {
+  padding-inline: 14px 20px;
+  background: var(--paper);
+  box-shadow: var(--drop);
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+
+  svg {
+    filter: none;
+  }
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: -12px;
+  right: -12px;
+  display: grid;
+  place-items: center;
+  width: var(--press);
+  height: var(--press);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: scale 0.25s cubic-bezier(0.3, 2, 0.5, 1);
+
+  svg {
+    width: 24px;
+  }
+  &:hover {
+    scale: 1.1;
+  }
+}
+
+.glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: 99px;
+}
+
+/* ── Frame ── */
 
 .sky,
 .globe {
@@ -71,16 +216,14 @@ body {
   inset: 0;
 }
 
-/* ── Chrome ── */
-
 .top {
   position: fixed;
   z-index: 3;
   inset: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 84px;
+  gap: 8px;
+  height: 88px;
   padding-inline: var(--gutter);
   pointer-events: none;
 
@@ -88,68 +231,25 @@ body {
     pointer-events: auto;
   }
   .invite {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    height: 48px;
     margin-left: auto;
-    padding-inline: 18px 22px;
-    font-size: 16px;
-    font-weight: 750;
-    letter-spacing: -0.02em;
-
-    svg {
-      width: 22px;
-    }
+    padding-inline: 20px 24px;
   }
-}
-
-.wordmark {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding-inline: 12px 18px;
-  border-radius: 99px;
-  background: #fff;
-  color: #17131f;
-  font-size: 21px;
-  font-weight: 900;
-  letter-spacing: -0.05em;
-  box-shadow: 0 2px 0 rgb(0 0 0 / 0.16);
-
-  svg {
-    filter: none;
-  }
-}
-
-.note {
-  padding: 6px 13px;
-  border-radius: 99px;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.glass {
-  position: relative;
-  isolation: isolate;
-  border-radius: 99px;
 }
 
 .zoom {
   position: fixed;
   z-index: 2;
   right: var(--gutter);
-  bottom: 24px;
+  bottom: var(--edge);
 
+  [data-glass-host] {
+    padding: 7px;
+  }
   button {
     display: grid;
     place-items: center;
-    width: 56px;
-    height: 52px;
+    width: var(--press);
+    height: var(--press);
     cursor: pointer;
     transition: scale 0.3s cubic-bezier(0.3, 2.2, 0.5, 1);
 
@@ -160,40 +260,60 @@ body {
       scale: 0.85;
     }
   }
+  /* Smaller than the icons in the tabs, with lines as thick. */
   svg {
-    width: 22px;
-  }
-  [data-glass-host] {
-    padding-block: 6px;
+    width: 24px;
+    stroke-width: 3.5;
   }
 }
 
 .tabs {
   position: fixed !important;
   z-index: 4;
-  bottom: max(20px, env(safe-area-inset-bottom));
+  bottom: var(--edge);
   left: 50%;
   translate: -50% 0;
+
+  [role='tab'] {
+    font: var(--small);
+    line-height: 14px;
+    letter-spacing: 0;
+  }
+  /* What is chosen is white, like all there is to read. */
+  [data-glass-highlight] {
+    background: var(--paper);
+  }
+  :focus-visible {
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+}
+
+/* The milky glass is made of the same paper as the list. */
+.card,
+.toast {
+  --glass-tint: var(--paper);
 }
 
 .toast {
-  border-radius: 32px;
+  border-radius: var(--round);
+  color: var(--ink);
 
   [data-slot='toast-title'] {
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: -0.03em;
+    font: var(--label);
+    letter-spacing: -0.02em;
   }
   [data-slot='toast-description'] {
-    font-weight: 500;
+    font: var(--small);
+    opacity: 1;
   }
   [data-slot='toast-action'] {
-    height: 40px;
-    padding-inline: 18px;
+    height: var(--press);
+    padding-inline: 20px;
     background: var(--ink);
-    color: var(--bg);
-    font-size: 14px;
-    font-weight: 750;
+    color: var(--paper);
+    font: var(--label);
+    letter-spacing: -0.02em;
   }
 }
 
@@ -202,8 +322,8 @@ body {
 main {
   position: fixed;
   z-index: 2;
-  inset: 84px auto 0 0;
-  width: min(460px, 100vw);
+  inset: 88px auto 0 0;
+  width: calc(var(--column) + var(--gutter));
   pointer-events: none;
 }
 
@@ -212,107 +332,62 @@ main {
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: clamp(0px, 3vh, 36px) 0 0 var(--gutter);
+  gap: 24px;
+  padding: clamp(0px, 3vh, 32px) 0 0 var(--gutter);
 
   a,
   button,
-  label,
-  svg,
-  [role='spinbutton'] {
+  svg {
     pointer-events: auto;
   }
-}
-
-h1 {
-  width: max-content;
-  max-width: min(600px, calc(100vw - 2 * var(--gutter)));
-  font-size: clamp(54px, 7.3vw, 112px);
-  font-weight: 900;
-  line-height: 0.88;
-  letter-spacing: -0.055em;
-  font-variation-settings: 'SHRP' 0, 'CRSV' 0;
-  transition: font-variation-settings 0.6s;
-
-  &[data-sharp] {
-    font-variation-settings: 'SHRP' 100, 'CRSV' 0;
-  }
-  span {
-    display: inline-block;
-    transform-origin: 0 100%;
-    white-space: pre;
-  }
-}
-
-.sub {
-  max-width: 24em;
-  margin-top: 18px;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.4;
-  text-wrap: pretty;
-
-  a {
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  header p {
+    margin-top: 16px;
   }
 }
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
-  margin-top: 26px;
-
-  > * {
-    font-weight: 700;
-  }
 }
 
-/* ── Deck ── */
+/* ── List ── */
 
 .deck {
-  flex: 1;
-  min-height: 0;
-  margin: 22px 0 0 -12px;
-  padding-bottom: 130px;
-  overflow-y: auto;
-  scrollbar-width: none;
-  pointer-events: auto;
-  mask: linear-gradient(transparent, #000 10px, #000 calc(100% - 130px), transparent calc(100% - 30px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 
   button {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     width: 100%;
-    padding: 9px 12px;
-    border-radius: 26px;
+    min-height: 76px;
+    padding: 12px 20px 12px 14px;
+    border-radius: var(--round);
+    background: var(--paper);
+    box-shadow: var(--drop);
     text-align: left;
     cursor: pointer;
-    transition: background 0.2s;
-
-    &:hover {
-      background: color-mix(in oklab, var(--ink) 10%, transparent);
-    }
   }
-  b,
-  small {
+  .label,
+  .small {
     display: block;
-  }
-  b {
-    font-size: 18px;
-    font-weight: 750;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
     text-wrap: balance;
   }
-  small {
-    margin-top: 3px;
-    font-size: 14px;
-    font-weight: 500;
-    opacity: 0.78;
+  .small {
+    margin-top: 2px;
   }
+}
+
+.stage .deck {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 130px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+  mask: linear-gradient(#000 calc(100% - 130px), transparent calc(100% - 30px));
 }
 
 /* ── Stickers ── */
@@ -320,7 +395,7 @@ h1 {
 .sticker {
   flex: none;
   overflow: visible;
-  filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.16));
+  filter: drop-shadow(var(--drop));
 }
 
 .magnitude {
@@ -331,12 +406,74 @@ h1 {
   height: var(--size);
   border: max(2.5px, calc(var(--size) * 0.07)) solid #fff;
   border-radius: 50%;
+  box-shadow: var(--drop);
   background: #ff7a1a;
   color: #17131f;
-  font-size: calc(var(--size) * 0.4);
-  font-weight: var(--weight);
-  letter-spacing: -0.06em;
-  box-shadow: 0 2px 0 rgb(0 0 0 / 0.16);
+  font: 700 calc(var(--size) * 0.38) var(--font-sans);
+  letter-spacing: -0.05em;
+}
+
+/* The pictures leave room around the object, so the box hangs over the corner of the card. */
+.instrument {
+  --size: 156px;
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  margin: -18px -12px -14px -20px;
+
+  /* Around the object, not around its picture. */
+  &:focus-visible {
+    outline-offset: -9px;
+  }
+
+  /* The gauge has a moulded face of its own. Ours is a photograph. */
+  &[data-slot],
+  [data-slot^='needle-gauge'] {
+    background: none !important;
+    box-shadow: none !important;
+  }
+  [data-slot^='needle-gauge'] {
+    position: static;
+  }
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  filter: drop-shadow(var(--drop));
+}
+
+.switch {
+  width: 60px;
+  height: 36px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  transition: background 0.25s;
+
+  > * {
+    display: none;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--paper);
+    transition: translate 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  &[data-checked] {
+    background: var(--ink);
+
+    &::after {
+      translate: 24px 0;
+    }
+  }
 }
 
 @keyframes sway {
@@ -361,11 +498,6 @@ h1 {
 .wave {
   transform-origin: 50% 80%;
   animation: swell 1.8s ease-in-out infinite;
-}
-
-.tabs :focus-visible {
-  outline-offset: -3px;
-  box-shadow: none;
 }
 
 /* A marker on the far side of the planet is only see-through by default, and still catches clicks. */
@@ -403,74 +535,25 @@ h1 {
 /* ── Quakes ── */
 
 .strip {
-  margin: 22px 0 0;
-  max-width: 420px;
+  margin: 0;
 
   figcaption {
     display: flex;
     justify-content: space-between;
-    margin-top: 6px;
+    margin-top: 8px;
     overflow: hidden;
-    font-size: 13px;
-    font-weight: 600;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 }
 
-/* ── Near me ── */
-
-.radar {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-top: 20px;
-
-  > :first-child {
-    flex: none;
-    margin: 0;
-    width: 148px;
-    height: 148px;
-  }
-  output {
-    display: block;
-    font-size: 44px;
-    font-weight: 900;
-    line-height: 1;
-    letter-spacing: -0.05em;
-  }
-  p {
-    font-weight: 600;
-  }
-}
-
-.quiet {
-  margin-top: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.notify {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 18px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.25;
-  cursor: pointer;
-}
-
-/* ── Detail ── */
+/* ── Card ── */
 
 .detail {
   position: absolute;
   top: 8px;
   left: var(--gutter);
-  width: 372px;
+  width: var(--column);
   pointer-events: auto;
 }
 
@@ -478,98 +561,61 @@ h1 {
   position: relative;
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 84px - 120px);
-  padding: 26px;
-  border-radius: 40px;
+  gap: 16px;
+  max-height: calc(100dvh - 96px - var(--bar) - 20px);
+  padding: 24px;
+  border-radius: var(--round);
+  color: var(--ink);
 
-  h1 {
-    max-width: 100%;
-    font-size: 46px;
+  header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 16px;
+
+    .label {
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
   }
-  .sub {
-    margin-top: 10px;
-    font-size: 15px;
-  }
-  .deck {
-    margin: 14px -12px -8px;
-    padding-bottom: 20px;
-    mask: linear-gradient(transparent, #000 8px, #000 calc(100% - 20px), transparent);
-  }
-  h2 {
-    margin-top: 14px;
-    font-size: 92px;
-    font-weight: 900;
-    line-height: 0.85;
-    letter-spacing: -0.07em;
-  }
-  h2.words {
-    font-size: 42px;
-    line-height: 0.95;
-    letter-spacing: -0.05em;
-  }
-  .where {
-    margin-top: 12px;
-    font-size: 20px;
-    font-weight: 750;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-  }
-  .facts,
-  .instruction {
-    margin-top: 8px;
-    font-size: 15px;
-    font-weight: 500;
-    line-height: 1.4;
-  }
-  .instruction {
-    min-height: 60px;
+  /* Everything between the heading and the button scrolls, if it has to. */
+  .reading {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    margin: 0 -24px -16px;
+    padding: 0 24px 16px;
     overflow-y: auto;
+    scrollbar-width: none;
+    /* Text that goes on below fades out, so that it does not look finished. */
+    mask: linear-gradient(#000 calc(100% - 20px), transparent);
+  }
+  .instruction {
     white-space: pre-line;
   }
-  .sender {
-    margin-top: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    opacity: 0.75;
+  button.small {
+    align-self: start;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
   }
-  > a:last-child {
-    flex: none;
-    margin-top: 18px;
-    font-weight: 700;
+  /* Already on white. */
+  .deck button {
+    background: var(--faint);
+    box-shadow: none;
   }
 }
 
-.lead {
+.notify {
   display: flex;
   align-items: center;
-  gap: 18px;
-}
-
-.close {
-  position: absolute;
-  z-index: 2;
-  top: -14px;
-  right: -14px;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 4px solid #fff;
-  border-radius: 50%;
-  background: #17131f;
-  color: #fff;
+  gap: 16px;
   cursor: pointer;
-  transition: scale 0.25s cubic-bezier(0.3, 2, 0.5, 1);
-
-  svg {
-    width: 20px;
-  }
-  &:hover {
-    scale: 1.12;
-  }
 }
 
 .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  color: var(--ink);
   font: 500 11px var(--font-sans);
 
   &:not(.maplibregl-compact) {
@@ -579,8 +625,7 @@ h1 {
   }
 
   a {
-    color: var(--ink);
-    opacity: 0.75;
+    color: inherit;
   }
 }
 
@@ -590,70 +635,74 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
   *,
-  ::before {
+  ::before,
+  ::after {
     animation: none !important;
     transition: none !important;
   }
 }
 
 @media (max-width: 899px) {
+  :root {
+    --display: 900 clamp(44px, 14.2vw, 72px) / 0.9 var(--font-sans);
+    --title: 900 32px / 0.95 var(--font-sans);
+    --label: 700 16px / 1.2 var(--font-sans);
+    --text: 500 16px / 1.35 var(--font-sans);
+    --small: 500 13px / 1.3 var(--font-sans);
+  }
   main {
-    inset: 64px 0 0;
+    inset: 68px 0 0;
     width: auto;
   }
   .top {
-    gap: 8px;
-    height: 64px;
+    height: 68px;
 
-    .invite {
-      height: 44px;
-      padding-inline: 13px 16px;
-      font-size: 14px;
-    }
-    /* With more to say, the mark alone says who is talking. */
-    &:has(> :nth-child(3)) .wordmark {
-      width: 44px;
-      padding-inline: 9px;
+    /* With more to say, the marks alone say who is talking and where the bot is. */
+    &:has(.note) :is(.wordmark, .invite) {
+      width: var(--press);
+      padding: 0;
       overflow: hidden;
       font-size: 0;
+
+      span {
+        display: none;
+      }
+    }
+    .note {
+      flex: 0 1 auto;
+      min-width: 0;
+      padding-inline: 16px;
     }
   }
   .stage {
+    gap: 16px;
     padding-right: var(--gutter);
+
+    header p {
+      margin-top: 12px;
+    }
   }
   /* Two fingers zoom better than two buttons. Only the way back is left. */
   .zoom {
-    bottom: calc(var(--bar) + 14px);
+    bottom: calc(var(--bar) + 12px);
 
     &:not([data-exploring]),
     button:not(:last-child) {
       display: none;
     }
     [data-glass-host] {
-      padding-block: 2px;
+      padding: 0;
     }
   }
-  h1 {
-    font-size: clamp(44px, 14.6vw, 72px);
-  }
-  .sub {
-    margin-top: 12px;
-    font-size: 15px;
-  }
-  .strip {
-    margin-top: 14px;
-  }
 
-  /* The planet needs the middle of the screen, so the list turns into a row of cards to swipe. */
+  /* The planet needs the middle of the screen, so the list turns into a row to swipe. */
   .stage .deck {
     position: absolute;
     right: 0;
-    bottom: calc(var(--bar) + 6px);
+    bottom: calc(var(--bar) + 8px);
     left: 0;
-    display: flex;
-    gap: 8px;
-    margin: 0;
-    padding: 4px var(--gutter) 8px;
+    flex-direction: row;
+    padding: 4px var(--gutter);
     overflow: auto hidden;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--gutter);
@@ -666,22 +715,12 @@ h1 {
     }
     button {
       height: 100%;
-      min-height: 78px;
-      padding: 10px 16px 10px 12px;
-      border-radius: 28px;
-      background: #fff;
-      color: #17131f;
-      box-shadow: 0 2px 0 rgb(0 0 0 / 0.16);
     }
-    b {
+    .label {
       display: -webkit-box;
       overflow: hidden;
-      font-size: 16px;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
-    }
-    small {
-      font-size: 13px;
     }
   }
   .detail {
@@ -692,77 +731,25 @@ h1 {
     width: auto;
   }
   .close {
-    right: -6px;
+    right: -4px;
   }
   .card {
+    gap: 12px;
     max-height: min(56dvh, 460px);
     padding: 20px;
-    border-radius: 34px;
 
-    h1 {
-      font-size: 38px;
-    }
-    h2 {
-      margin-top: 0;
-      font-size: 72px;
-    }
-    h2.words {
-      margin-top: 0;
-      font-size: 31px;
-    }
-    .where {
-      margin-top: 8px;
-      font-size: 17px;
-    }
-    .facts,
-    .instruction {
-      font-size: 14px;
-    }
-    .sender {
-      display: none;
-    }
-    > a:last-child {
-      margin-top: 14px;
+    .reading {
+      gap: 8px;
+      margin: 0 -20px -12px;
+      padding: 0 20px 16px;
     }
   }
-  /* The name takes the sticker's place: the map right above already shows that. */
-  .alert-head {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-right: 10px;
-  }
-  .lead > svg {
-    display: none;
-  }
-  .quake-head {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .gauge {
-    width: 172px;
-  }
-  .radar {
-    gap: 18px;
-    margin-top: 12px;
-
-    > :first-child {
-      width: 104px;
-      height: 104px;
-    }
-    output {
-      font-size: 34px;
-    }
-  }
-  .notify {
-    margin-top: 12px;
-    font-size: 14px;
+  .instrument {
+    --size: 136px;
+    margin: -14px -12px -12px -16px;
   }
   .maplibregl-ctrl.maplibregl-ctrl-attrib {
-    margin: 70px 12px 0 0;
-    background-color: color-mix(in oklab, var(--paper) 70%, transparent);
+    margin: 72px 12px 0 0;
+    background-color: color-mix(in srgb, var(--paper) 80%, transparent);
   }
 }

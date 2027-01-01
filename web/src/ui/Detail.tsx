@@ -1,83 +1,56 @@
 import { compass } from '#shared/hazards.ts';
 import { count } from '#shared/summary.ts';
 import type { HazardEvent } from '#shared/types.ts';
-import { GlassButton } from '@/components/liquid-glass';
-import { LCDDisplay } from '@/vendor/analog/registry/components/analog/LCDDisplay';
-import { NeedleGauge } from '@/vendor/analog/registry/components/analog/NeedleGauge';
 import { ago, clock, distance, placeOf, speed } from '../lib/format.ts';
 import { select, useStore } from '../lib/store.ts';
 import { Card } from './Card.tsx';
-import { KindSticker } from './stickers.tsx';
-
-const MARKS = Array.from({ length: 10 }, (_, i) => ({ value: i, label: String(i) }));
+import { Countdown, MagnitudeGauge } from './Instrument.tsx';
+import { Sticker } from './stickers.tsx';
 
 export function Detail({ event }: { event: HazardEvent }) {
+  const now = useStore((state) => state.now);
+  const picture = event.quake
+    ? <MagnitudeGauge magnitude={event.quake.magnitude} />
+    : event.expiresAt ? <Countdown event={event} now={now} /> : <Sticker event={event} size={96} />;
+  const title = event.quake ? `Magnitude ${event.quake.magnitude.toFixed(1)}` : event.title;
+  const note = event.quake ? ago(event.startedAt, now) : event.expiresAt ? `Ends in ${clock(event.expiresAt - now)}` : undefined;
   return (
-    <Card label={event.title} onClose={() => select(null)}>
+    <Card label={event.title} picture={picture} title={title} note={note} onClose={() => select(null)}>
+      <div className="reading">
+        <p className="label">{placeOf(event)}</p>
         {event.quake ? <QuakeFacts event={event} /> : <AlertFacts event={event} />}
-        <GlassButton asChild size="lg" material="tinted" className="bg-ink text-bg">
-          <a href={event.url} target="_blank" rel="noreferrer">{event.quake ? 'Open the USGS report' : 'Open the official source'}</a>
-        </GlassButton>
+      </div>
+      <a className="button" href={event.url} target="_blank" rel="noreferrer">{event.quake ? 'Open the USGS report' : 'Open the official source'}</a>
     </Card>
   );
 }
 
 function QuakeFacts({ event }: { event: HazardEvent }) {
-  const now = useStore((state) => state.now);
-  const { magnitude, depthKm, felt, tsunamiPossible } = event.quake!;
+  const { depthKm, felt, tsunamiPossible } = event.quake!;
   return (
     <>
-      <div className="quake-head">
-      <NeedleGauge
-        className="gauge"
-        variant="chrome"
-        needleTone="destructive"
-        min={0}
-        max={9}
-        value={magnitude}
-        marks={MARKS}
-        minorTickCount={4}
-        zones={[]}
-        label=""
-        showValue={false}
-        aria-label={`Magnitude ${magnitude.toFixed(1)}`}
-      />
-      <h2>{magnitude.toFixed(1)}</h2>
-      </div>
-      <p className="where">{placeOf(event)}</p>
-      <p className="facts">
-        {ago(event.startedAt, now)}
-        {depthKm !== null && `, ${distance(depthKm)} below the surface`}.{' '}
+      <p>
+        {depthKm !== null && `${distance(depthKm)} below the surface. `}
         {felt ? `${count(felt)} ${felt === 1 ? 'person has' : 'people have'} reported feeling it.` : ''}
       </p>
-      {tsunamiPossible && <p className="facts"><b>A tsunami is possible.</b> If you're on the coast, check <a href="https://www.tsunami.gov" target="_blank" rel="noreferrer">tsunami.gov</a>.</p>}
+      {tsunamiPossible && <p><b>A tsunami is possible.</b> If you're on the coast, check <a href="https://www.tsunami.gov" target="_blank" rel="noreferrer">tsunami.gov</a>.</p>}
     </>
   );
 }
 
 function AlertFacts({ event }: { event: HazardEvent }) {
-  const now = useStore((state) => state.now);
-  const { detection, motion: heading, instruction, sender } = event.alert!;
-  const strong = event.level === 'warning' || event.level === 'emergency';
+  const { detection, motion, instruction, sender } = event.alert!;
   return (
     <>
-      <div className="alert-head">
-      <div className="lead">
-        <KindSticker kind={event.kind} hollow={!strong} size={84} />
-        {event.expiresAt && (
-          <LCDDisplay size="md" tone="destructive" value={clock(event.expiresAt - now)} label="Ends in" aria-label="Time until this alert ends" />
-        )}
-      </div>
-      <h2 className="words">{event.title}</h2>
-      </div>
-      <p className="where">{placeOf(event)}</p>
-      <p className="facts">
-        {detection === 'observed' && <b>Tornado confirmed. </b>}
-        {detection === 'radar' && 'Rotation seen on radar. '}
-        {heading && `Heading ${compass(heading.heading)} at ${speed(heading.speedKmh)}.`}
-      </p>
+      {(detection || motion) && (
+        <p>
+          {detection === 'observed' && <b>Tornado confirmed. </b>}
+          {detection === 'radar' && 'Rotation seen on radar. '}
+          {motion && `Heading ${compass(motion.heading)} at ${speed(motion.speedKmh)}.`}
+        </p>
+      )}
       {instruction && <p className="instruction">{instruction}</p>}
-      <p className="sender">{sender}</p>
+      <p className="small">{sender}</p>
     </>
   );
 }
