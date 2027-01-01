@@ -6,8 +6,8 @@ import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import worldUrl from 'world-atlas/countries-50m.json?url';
 import { travel } from '#shared/geo.ts';
+import { HAZARD, MAP, type Theme } from '#shared/look.ts';
 import type { HazardEvent, LngLat } from '#shared/types.ts';
-import { HAZARD, MAP, type Theme } from './palette.ts';
 
 maplibregl.setWorkerUrl(workerUrl);
 

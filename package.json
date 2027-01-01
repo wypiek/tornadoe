@@ -18,15 +18,19 @@
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",
+    "@fontsource-variable/geologica": "^6.0.2",
+    "@napi-rs/canvas": "^1.2.1",
+    "d3-geo": "^3.1.2",
     "discord.js": "^14.29.0",
     "fastify": "^5.12.10",
     "topojson-client": "^3.1.0",
-    "us-atlas": "^3.0.1"
+    "us-atlas": "^3.0.1",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "@base-ui/react": "^1.10.0",
-    "@fontsource-variable/geologica": "^6.0.2",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/d3-geo": "^3.1.1",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -46,7 +50,6 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "world-atlas": "^2.0.2",
     "ws": "^8.23.4"
   },
   "overrides": {

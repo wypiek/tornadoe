@@ -6,7 +6,13 @@ export const NEEDED = [
   PermissionFlagsBits.EmbedLinks,
 ];
 
-type AlertChannel = TextChannel | NewsChannel;
+/** What the invite link asks for. Without Attach Files, alerts still arrive, only without their picture. */
+export const WANTED = [...NEEDED, PermissionFlagsBits.AttachFiles];
+
+export const canAttach = (channel: AlertChannel) =>
+  channel.permissionsFor(channel.guild.members.me!).has(PermissionFlagsBits.AttachFiles);
+
+export type AlertChannel = TextChannel | NewsChannel;
 
 /**
  * Where a server's alerts go: the channel its admins picked, or, until they pick one, the system

@@ -34,3 +34,5 @@ export function truncate(text: string, max: number): string {
   const cut = text.slice(0, max - 1);
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max * 0.6))}…`;
 }
+
+export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

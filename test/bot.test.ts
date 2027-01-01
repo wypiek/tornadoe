@@ -19,12 +19,13 @@ async function until(check: () => boolean, what: string): Promise<void> {
   }
 }
 
-async function online(guilds: FakeGuild[], events: HazardEvent[], options: { db?: Database; blind?: boolean } = {}) {
+async function online(guilds: FakeGuild[], events: HazardEvent[], options: { db?: Database; blind?: boolean; banner?: () => Promise<Buffer> } = {}) {
   const discord = await new FakeDiscord(guilds).listen();
   cleanup.push(() => discord.close());
   const db = options.db ?? new Database(':memory:');
   const bot = new Bot({
-    token: 'fake', db, events: () => events, blind: () => options.blind ?? false, publicUrl: 'https://tornadoe.example',
+    token: 'fake', db, events: () => events, blind: () => options.blind ?? false,
+    banner: options.banner ?? (async () => Buffer.from('a picture')), publicUrl: 'https://tornadoe.example',
     minMagnitude: 5, onStatus: () => {}, rest: { api: `${discord.url}/api`, retries: 0 },
   });
   cleanup.push(() => bot.stop());
@@ -34,8 +35,11 @@ async function online(guilds: FakeGuild[], events: HazardEvent[], options: { db?
 }
 
 const channels = (discord: FakeDiscord) => discord.posts.map(({ channel }) => channel).sort();
-const titles = (discord: FakeDiscord, channel: string) =>
-  discord.posts.filter((post) => post.channel === channel).flatMap(({ body }) => body.embeds.map((embed: any) => embed.title));
+/** What a channel was told: the first line of each message, and the titles of its cards. */
+const told = (discord: FakeDiscord, channel: string) =>
+  discord.posts
+    .filter((post) => post.channel === channel)
+    .flatMap(({ body }) => [body.content, ...(body.embeds ?? []).flatMap((embed: any) => embed.title ?? [])]);
 
 const GUILDS: FakeGuild[] = [
   { id: '100', systemChannel: '101', channels: [{ id: '102' }, { id: '101' }] },
@@ -49,8 +53,7 @@ test('a warning reaches every server the bot is in, once', async () => {
   await until(() => discord.posts.length === 3, 'three messages');
   // The system channel, or the topmost channel that is open to the bot.
   assert.deepEqual(channels(discord), ['101', '202', '302']);
-  assert.deepEqual(titles(discord, '202'), ['Tornado warning: Cleveland, Oklahoma']);
-  assert.equal(discord.posts[0]!.body.embeds[0].url, 'https://tornadoe.example/#a');
+  assert.deepEqual(told(discord, '202'), ['**Tornado warning** for Cleveland, Oklahoma']);
 
   await bot.deliver();
   await Promise.all([bot.deliver(), bot.deliver()]);
@@ -59,7 +62,53 @@ test('a warning reaches every server the bot is in, once', async () => {
   events.push(quake('b', 6.1), quake('small', 4.9));
   await bot.deliver();
   assert.equal(discord.posts.length, 6);
-  assert.deepEqual(titles(discord, '101'), ['Tornado warning: Cleveland, Oklahoma', 'Magnitude 6.1 earthquake: Somewhere']);
+  assert.deepEqual(told(discord, '101'), ['**Tornado warning** for Cleveland, Oklahoma', '**Magnitude 6.1 earthquake** Somewhere']);
+});
+
+test('an alert carries its picture, its facts and where to read more', async () => {
+  const motion = { heading: 45, speedKmh: 56 };
+  const event = warning('a b', { alert: { ...warning('x').alert!, detection: 'observed', motion } });
+  const { discord } = await online(GUILDS.slice(0, 1), [event]);
+  await until(() => discord.posts.length === 1, 'the message');
+  const { body, file } = discord.posts[0]!;
+  const [embed] = body.embeds;
+  assert.equal(file!.toString(), 'a picture');
+  assert.equal(embed.image.url, 'attachment://banner.png');
+  assert.match(body.attachments[0].description, /Tornado warning: Cleveland, Oklahoma/);
+  assert.deepEqual(embed.fields.slice(1).map(({ name, value }: any) => `${name}: ${value}`), ['Heading: Northeast at 56 km/h (35 mph)', 'Seen: **On the ground**']);
+  assert.match(embed.fields[0].value, /^<t:\d+:t>, <t:\d+:R>$/);
+  assert.match(embed.description, /^> TAKE COVER NOW!/);
+  assert.deepEqual(body.components[0].components.map(({ label, url }: any) => [label, url]), [
+    ['Open the map', 'https://tornadoe.example/e/a%20b'],
+    ['Official source', 'https://example.com/'],
+  ]);
+});
+
+test('an alert arrives even when it cannot have a picture', async () => {
+  const guilds = [{ id: '100', channels: [{ id: '101', noFiles: true }] }];
+  const noFiles = await online(guilds, [warning('a')]);
+  await until(() => noFiles.discord.posts.length === 1, 'the message');
+  const broken = await online(GUILDS.slice(0, 1), [warning('a')], { banner: () => Promise.reject(new Error('out of paint')) });
+  await until(() => broken.discord.posts.length === 1, 'the message');
+  for (const { posts } of [noFiles.discord, broken.discord]) {
+    assert.equal(posts[0]!.file, undefined);
+    assert.equal(posts[0]!.body.embeds[0].image, undefined);
+    assert.equal(posts[0]!.body.content, '**Tornado warning** for Cleveland, Oklahoma');
+  }
+});
+
+test('a whole outbreak fits within what Discord accepts', async () => {
+  const long = 'TAKE COVER NOW! *Move* to a basement or an interior room on the lowest floor of a sturdy building. '.repeat(9);
+  const storms = Array.from({ length: 23 }, (_, i) =>
+    warning(`storm-${i}`, {
+      place: 'A very long list of places with very long names '.repeat(6),
+      url: `https://www.weather.gov/${'x'.repeat(60)}/`,
+      alert: { detection: 'observed', motion: { heading: 45, speedKmh: 100 }, instruction: long, description: null, sender: 'National Weather Service '.repeat(5) },
+    }));
+  const { discord, bot } = await online(GUILDS.slice(0, 1), storms);
+  await bot.deliver();
+  assert.deepEqual(discord.posts.map(({ body }) => body.embeds.length), [10, 10, 3]);
+  assert.equal(discord.posts.filter(({ file }) => file).length, 3);
 });
 
 test('more servers than one batch all get the warning', async () => {
@@ -87,7 +136,7 @@ test('a restart does not repeat what servers were already told', async () => {
   await first.bot.stop();
   const second = await online(GUILDS, [warning('a'), warning('b', { place: 'McClain, Oklahoma' })], { db });
   await second.bot.deliver();
-  assert.deepEqual(titles(second.discord, '202'), ['Tornado warning: McClain, Oklahoma']);
+  assert.deepEqual(told(second.discord, '202'), ['**Tornado warning** for McClain, Oklahoma']);
 });
 
 test('a server the bot joins later is greeted and told what is going on', async () => {
@@ -108,8 +157,11 @@ test('servers choose their channel, and what they hear about', async () => {
   db.saveSettings('300', { channelId: '301', minMagnitude: null, muted: [] });
   events.push(warning('a'), quake('b', 6.1), quake('c', 7));
   await bot.deliver();
-  assert.deepEqual(titles(discord, '203'), ['Magnitude 7.0 earthquake: Somewhere']);
-  assert.equal(titles(discord, '101').length, 3);
+  assert.deepEqual(told(discord, '203'), ['**Magnitude 7.0 earthquake** Somewhere']);
+  assert.deepEqual(told(discord, '101'), [
+    '**Tornado warning** for Cleveland, Oklahoma, and 2 more alerts',
+    'Tornado warning: Cleveland, Oklahoma', 'Magnitude 7.0 earthquake: Somewhere', 'Magnitude 6.1 earthquake: Somewhere',
+  ]);
   // The admins' channel is closed to the bot. It must not pick another one behind their back.
   assert.equal(discord.posts.some(({ channel }) => channel.startsWith('30')), false);
 });
@@ -131,7 +183,8 @@ test('slash commands are registered and answered', async () => {
 });
 
 test('nothing in an alert can ping anyone', async () => {
-  const { discord } = await online(GUILDS.slice(0, 1), [warning('a', { place: '@everyone' })]);
+  const { discord } = await online(GUILDS.slice(0, 1), [warning('a', { place: '@everyone **now** [click](https://evil.example)' })]);
   await until(() => discord.posts.length === 1, 'the message');
   assert.deepEqual(discord.posts[0]!.body.allowed_mentions, { parse: [] });
+  assert.ok(discord.posts[0]!.body.content.includes('\\*\\*now\\*\\*'), 'and nothing in it is formatting');
 });

@@ -1,13 +1,13 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { distanceTo } from '#shared/geo.ts';
+import { MAP, MOODS, type Theme } from '#shared/look.ts';
 import type { HazardEvent } from '#shared/types.ts';
 import { GlassTabBar } from '@/components/liquid-glass/glass-tab-bar';
 import { GlassToast, GlassToaster, toast } from '@/components/liquid-glass/glass-toast';
 import { createBackdrop } from './lib/backdrop.ts';
 import { placeOf, refuge } from './lib/format.ts';
 import { Globe, type Layout } from './lib/globe.ts';
-import { MAP, MOODS, type Theme } from './lib/palette.ts';
 import {
   connect, getState, onArrival, select, selectInside, selectMood, selectSelected, setState, type Tab, useStore,
 } from './lib/store.ts';
@@ -53,6 +53,7 @@ export function App() {
   const inside = useStore(selectInside);
   const exploring = useStore((state) => state.exploring);
   const picking = useStore((state) => state.picking);
+  const gone = useStore((state) => state.gone);
   const demo = useStore((state) => state.status?.demo ?? false);
   const invite = useStore((state) => state.status?.bot.inviteUrl ?? null);
 
@@ -96,6 +97,7 @@ export function App() {
     const { bg, band } = MOODS[theme][mood];
     document.documentElement.style.setProperty('--bg', bg);
     document.documentElement.style.setProperty('--band', band);
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', bg);
   }, [mood, theme, globe]);
 
   // The camera follows what the visitor is looking at.
@@ -151,6 +153,7 @@ export function App() {
           tornadoe
         </a>
         {demo && <span className="note">Simulated data</span>}
+        {gone && <span className="note">That event is over</span>}
         {picking && exploring && <span className="note">Tap the place you want to watch</span>}
         {inside && exploring && !selected && !(tab === 'near' && me) && (
           <button type="button" className="note" onClick={() => select(inside.id)}>{refuge(inside).title}</button>
@@ -188,8 +191,8 @@ export function App() {
         items={TABS}
         value={tab}
         onValueChange={(value: Tab) => {
-          history.replaceState(null, '', location.pathname);
-          setState({ tab: value, selectedId: null, picking: false });
+          select(null);
+          setState({ tab: value, picking: false });
         }}
         live
         surface="liquid"

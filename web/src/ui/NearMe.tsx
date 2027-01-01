@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { count } from '#shared/summary.ts';
 import { GlassButton } from '@/components/liquid-glass';
 import { Dial } from '@/vendor/analog/registry/components/analog/Dial';
 import { Switch } from '@/vendor/analog/registry/components/analog/Switch';
-import { count, distance, placeOf, refuge, unit } from '../lib/format.ts';
+import { distance, placeOf, refuge, unit } from '../lib/format.ts';
 import { isStale, selectInside, selectNear, setState, useStore } from '../lib/store.ts';
 import { Card } from './Card.tsx';
 import { Deck, Headline } from './Stage.tsx';

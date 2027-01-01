@@ -1,11 +1,8 @@
+import { count, plural } from '#shared/summary.ts';
 import type { HazardEvent } from '#shared/types.ts';
 
 const MINUTE = 60_000;
 const imperial = /^en-(US|LR)\b|^my\b/.test(navigator.language);
-const whole = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
-
-export const count = (value: number) => whole.format(value);
-export const plural = (n: number, one: string, many = `${one}s`) => `${count(n)} ${n === 1 ? one : many}`;
 
 export const distance = (km: number) => (imperial ? `${count(km * 0.621371)} mi` : `${count(km)} km`);
 /** The unit distances are chosen in, for controls that should land on round numbers. */
