@@ -1,0 +1,45 @@
+{
+  "name": "tornadoe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live tornado, earthquake and tsunami alerts on a globe and in Discord.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env server/main.ts",
+    "dev:web": "vite",
+    "demo": "DEMO=true node --env-file-if-exists=.env server/main.ts",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/main.ts",
+    "check": "tsc --noEmit -p tsconfig.json && svelte-check --tsconfig web/tsconfig.json",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "discord.js": "^14.29.0",
+    "fastify": "^5.12.10",
+    "topojson-client": "^3.1.0",
+    "us-atlas": "^3.0.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geologica": "^6.0.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.12",
+    "@types/topojson-client": "^3.1.5",
+    "@types/ws": "^8.18.2",
+    "maplibre-gl": "^6.23.1",
+    "svelte": "^5.64.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "world-atlas": "^2.0.2",
+    "ws": "^8.23.4"
+  },
+  "overrides": {
+    "glob": "^15.0.20"
+  }
+}
